@@ -1,0 +1,38 @@
+body{--edge:#54283a;--paper:#fff3d6;--ink:#4b2330;--card:#fff9e8;--soft:#ffe1cf;--rose:#923953;--line:#d99988;--bar:#ffafbf;--shade:#e9b58c;--border:3px solid var(--edge);--bevel:inset 2px 2px #fff9,inset -2px -3px var(--shade);background:linear-gradient(#ffe2b52a,#ffdfbc14),url(assets/garden.png) center/cover fixed;min-height:100dvh;padding:22px 0 98px;font:16px/1.5 Consolas,monospace}
+body.night{--bar:#76446b;--edge:#210e2b;--shade:#714861;background-image:linear-gradient(#20144699,#26194d88),url(assets/garden.png)}
+body.desk{padding:0 0 75px}
+body header,.caption,.actions,.note{display:flex;align-items:center;gap:9px}
+body header{position:fixed;inset:auto 0 0;z-index:20;background:var(--paper);padding:7px 12px;justify-content:flex-start;border-top:var(--border);box-shadow:inset 0 3px #fff6}
+body header .row{margin:0;margin-inline-start:auto;gap:5px;flex-wrap:nowrap}
+body button,body select{font:700 15px/1.25 Consolas,monospace;border-radius:5px}
+body header button,body header select,.caption button,.actions button,.pill,.primary{border:2px solid var(--edge);background:var(--paper);color:var(--ink);box-shadow:var(--bevel);padding:8px 12px;border-radius:5px}
+body header select{width:83px}
+body header .start,.actions button:last-child{background:var(--bar);font-size:17px}
+body header .task{background:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#deskTime{font-weight:bold;padding:5px 9px;white-space:nowrap}
+body.desk main{padding:0;margin:0;max-width:none;width:100%;background:none;animation:none}
+.files{display:grid;grid-template-columns:repeat(2,119px);gap:16px 4px;padding:25px 16px;width:max-content}
+button.file{display:flex;flex-direction:column;align-items:center;justify-content:start;gap:5px;padding:4px;color:white;text-shadow:1px 2px #341d32;line-height:1.1}
+.file svg{filter:drop-shadow(2px 3px #42263977)}
+.file span{background:#402036da;padding:4px 7px;border-radius:4px}
+button.file:is(:hover,:focus-visible){background:#fff7db66;outline:2px dashed #ffefcb;color:white}
+#welcome,body:not(.desk) main,dialog{border:var(--border);background:var(--paper);box-shadow:5px 6px #43233888,var(--bevel);border-radius:9px}
+#welcome{position:fixed;top:45%;left:55%;transform:translate(-50%,-50%);width:min(450px,95vw);padding:5px 5px 18px}
+.caption{padding:5px 7px 6px 11px;background:var(--bar);border:2px solid var(--edge);font-weight:bold;border-radius:4px;box-shadow:inset 0 2px #fff7;gap:5px}
+#welcome .caption{cursor:move;touch-action:none;user-select:none}
+.caption span{margin-inline-end:auto}
+.caption button{padding:0;width:27px;height:26px;font-size:19px}
+.note{padding:23px 19px 20px 12px;gap:13px}
+.note strong{font-size:37px;line-height:1;letter-spacing:-2px}
+.note strong span{color:var(--rose)}
+.note p{margin:9px 0 0;font-size:16px}
+#little canvas{width:100px;image-rendering:pixelated}
+.actions{justify-content:center;flex-wrap:wrap}
+body:not(.desk) main{width:min(94%,1150px);padding:12px 18px 36px;margin:auto}
+body:not(.desk) main>.caption{position:sticky;top:0;z-index:6}
+body h2,body h3,body h1{font-family:Consolas,monospace}
+body .mascot{bottom:85px}
+@media(max-width:950px){.files{grid-template-columns:112px;gap:2px;padding:8px}header #deskTime,body header .task{display:none}body.desk header .task{display:block;max-width:90px}}
+@media(max-width:720px){.files{width:100%;grid-template-columns:repeat(3,1fr)}#welcome{position:relative;inset:auto;transform:none;margin:15px auto}.note{padding:12px 8px}.note p{font-size:14px}#little canvas{width:70px}body header{gap:3px;padding:5px;flex-wrap:wrap}body header .row{gap:3px}body header button,body header .start,body header select,body header .pill,.actions button,.actions button:last-child{font-size:12px;padding:7px 5px}body header select{width:52px}body.desk header .task{max-width:32px}body.desk{padding-bottom:100px}.file span{font-size:13px}body:not(.desk) main{padding:6px}body header .round{width:30px;height:32px}}
+
+header #deskTime{font:700 15px Consolas,monospace} @media(max-width:950px){header #deskTime{display:none}}

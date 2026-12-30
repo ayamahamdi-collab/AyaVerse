@@ -17,7 +17,7 @@ try{localStorage.setItem('aya-v1',JSON.stringify(d))}catch{volatile=true;toast('
 }
 async function init(){
 try{db=await new Promise((ok,no)=>{let r=indexedDB.open('AyaVerse',1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onsuccess=()=>ok(r.result);r.onerror=no});let v=await new Promise((ok,no)=>{let r=db.transaction('state').objectStore('state').get(1);r.onsuccess=()=>ok(r.result);r.onerror=no});if(v)d=v;else d=JSON.parse(localStorage.getItem('aya-v1'))||d}catch{try{d=JSON.parse(localStorage.getItem('aya-v1'))||d}catch{volatile=true}}
-render();if(!d.seen){intro();d.seen=true;save()}tick()
+render();tick()
 }
 function intro(){pop(`<div class="book"><div class="cover">✧<h2>AyaVerse</h2>${img(15)}✧</div><h2>${logo}</h2><i>${esc(val('Subtitle'))}</i><p>${esc(val('Motto'))}</p>${img(13,true)}${btn(t('Enter AyaVerse'),'modal.close()','primary')}</div>${btn(t('Skip intro'),'modal.close()')}`,'intro')}
 function go(i,k=''){
@@ -32,7 +32,10 @@ document.documentElement.lang=['en','fr','ar','kab','kab-Tfng'][d.lang];document
 document.body.className=(d.theme?'night ':'')+(simple?'minimal ':'')+(page===9?'mode'+d.mode:'')
 head.innerHTML=goBtn(-1,bow+'<span>'+logo+'</span>','logo')+`<nav>${[-1,13,15,19,9].map((i,j)=>goBtn(i,t(['Home','My Story','Universe','Creations','Study Club'][j]))).join('')}</nav><div class="row">${btn(d.theme?'☀':'☾','d.theme^=1;save();render()','round',t('Theme'))}<select aria-label="Language" onchange="d.lang=+this.value;save();render();if(d.lang>2)toast('Kabyle · Translation pending review')">${['EN','FR','العربية','Taqbaylit *','ⵜⴰⵇⴱⴰⵢⵍⵉⵜ *'].map((l,i)=>`<option value="${i}" ${d.lang===i?'selected':''}>${l}</option>`).join('')}</select>${show?btn(t('Exit presentation'),'present()','pill'):btn('⚙','go(18)','round',t('Settings'))}${btn('☰','menu()','round',t('Menu'))}</div>`
 aside.className=d.side?'left':'';aside.innerHTML=d.hide||show?'':btn(img(d.look,true)+d.acc.map((n,i)=>`<b style="right:${i*18}px">${access[n]}</b>`).join(''),'companion()','mascot','Pixel Aya')
-main.innerHTML=page<0?home():room();tickDisplay()
+document.body.classList.toggle('desk',page<0)
+main.innerHTML=page<0?home():room()
+mountDesk()
+tickDisplay()
 }
 function menu(){pop(`<h2>${t('Menu')}</h2><div class="grid">${rooms.map((r,i)=>show&&[11,18].includes(i)?'':goBtn(i,t(r),'pill')).join('')}</div>`)}
 let actionTimeout
@@ -54,7 +57,7 @@ else if(++idle%6===0)act('sleep',12,3200)
 else if(idle%3===0)act('blink',-4,450)
 }},6400)
 function companion(){pop(img(d.look,true)+`<h2>${page===9?'Time to romanticize studying!':page<0?'Welcome back to our little universe!':"Let’s explore "+esc(t(rooms[page]))+'!'}</h2>`+goBtn(12)+goBtn(17)+btn(t('Move'),'d.side=!d.side;save();render();modal.close()')+btn(t('Hide'),'d.hide=true;save();render();modal.close()'))}
-function home(){return `<section class="hero"><div class="copy"><small>✦　${t('Welcome to my universe')}　✦</small><h1 dir="ltr">${logo}</h1><div class="sub">${esc(val('Subtitle'))}</div><div class="flourish">♥</div><p>${esc(val('Introduction'))}</p><div class="row">${goBtn(15,'✧　'+t('Explore My Universe')+'　→','primary')}${goBtn(13,t('Open My Story'),'pill')}</div><div class="hand">${esc(val('Signature'))}　♡　${esc(val('Tagline'))}</div></div><div class="portrait"><img src="${esc(d.avatars.hero||'assets/aya.png')}" alt="Aya with her owl and pink laptop"></div></section><section class="shelf"><h2>✧　${t('Little corners of my world')}　✧</h2><div class="shortcuts">${[19,14,9,show?8:11,10].map((i,j)=>goBtn(i,img([0,14,9,show?8:11,10][j])+t(rooms[i]))).join('')}</div></section><footer>${esc(val('Motto'))}</footer>`}
+
 function room(){
 let i=page,p=d.profile
 let top=`<div class="bar">${(i===15?goBtn(-1,'← '+t('Home')):goBtn(15,'← '+t('My Universe')))}${goBtn(16)}${goBtn(17)}${show?'':btn('✎ '+t('Edit'),'editRoom()')}</div><section class="banner" style="--h:${[330,267,25,340,30,5,350,42,100,315,340,265,335][i]||345}">${img(i<16?i:13)}<div><small>${esc(i===9?val('Tagline'):'AyaVerse')}　✦　${String(i+1).padStart(2,'0')}</small><h2>${t(rooms[i])}</h2><div class="notes">${esc(d.desc[i]===desc[i]?t(desc[i]):d.desc[i])}</div></div>${img(i<13?i:13,true)}${!show&&i<13&&!d.found.includes(i)?btn('✦','findItem()','gem','?'):''}</section>`
