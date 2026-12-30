@@ -7,6 +7,14 @@ I’m Aya Mahamdi, a computer science student at the University of Bouira in Alg
 
 ## Engineering Lab
 
+Open **Engineering Lab** and choose an app to launch it in a new tab.
+
+- **Bloom** grows a garden as you complete daily habits.
+- **StudyBud** (Cozy Pixel Art) helps you find passages and review flashcards. The optional AI assistant needs a local service.
+- **Pocket Pals** lets you name your pets and play football or basketball.
+
+Keep the `lab` folder alongside `index.html` when running AyaVerse offline.
+
 **What happens when two agents try to book the same seat?** Open **Engineering Lab → Linux Processes and Threads** to explore my C project. Compare the unsynchronized version with the mutex-based approach and see where a booking can go wrong.
 
 ## Study Club

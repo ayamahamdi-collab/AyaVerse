@@ -62,7 +62,7 @@ function room(){
 let i=page,p=d.profile
 let top=`<div class="bar">${(i===15?goBtn(-1,'← '+t('Home')):goBtn(15,'← '+t('My Universe')))}${goBtn(16)}${goBtn(17)}${show?'':btn('✎ '+t('Edit'),'editRoom()')}</div><section class="banner" style="--h:${[330,267,25,340,30,5,350,42,100,315,340,265,335][i]||345}">${img(i<16?i:13)}<div><small>${esc(i===9?val('Tagline'):'AyaVerse')}　✦　${String(i+1).padStart(2,'0')}</small><h2>${t(rooms[i])}</h2><div class="notes">${esc(d.desc[i]===desc[i]?t(desc[i]):d.desc[i])}</div></div>${img(i<13?i:13,true)}${!show&&i<13&&!d.found.includes(i)?btn('✦','findItem()','gem','?'):''}</section>`
 let tabs=tools[i]?split(tools[i]).filter(allowed):[]
-return top+(i===16?branchTree():i===15?mapView():i===18?settings():i===17?collection():i===14||i===12?wardrobe():i===13?`<h3>${esc(p.Name)} · ${esc(p.Location)}</h3><p>${esc(val('Education'))}</p>${goBtn(16,t('Skill Tree'),'pill')}`:i===9?show?'<img width="280" src="assets/study.png" alt="Study Aya">':study():i===8&&!show?btn(t('Vision board'),"go(11,'Vision board')",'pill'):i===1&&!show?btn(t('Research'),"go(11,'Research')",'pill'):'')+(tabs.length?`<section class="desk"><div class="tabs">${tabs.map((k,j)=>btn((i===11?img([13,14,8,4,0,11,9,7,1][j]):'')+t(k),`go(${i},'${k}')`,key===k?'active':'')).join('')}</div>${listView()}</section>`:'')
+return top+(i===16?branchTree():i===15?mapView():i===18?settings():i===17?collection():i===14||i===12?wardrobe():i===13?`<h3>${esc(p.Name)} · ${esc(p.Location)}</h3><p>${esc(val('Education'))}</p>${goBtn(16,t('Skill Tree'),'pill')}`:i===9?show?'<img width="280" src="assets/study.png" alt="Study Aya">':study():i===8&&!show?btn(t('Vision board'),"go(11,'Vision board')",'pill'):i===1&&!show?btn(t('Research'),"go(11,'Research')",'pill'):'')+(tabs.length?`<section class="desk"><div class="tabs">${tabs.map((k,j)=>btn((i===11?img([13,14,8,4,0,11,9,7,1][j]):'')+t(k),`go(${i},'${k}')`,key===k?'active':'')).join('')}</div>${key==='Projects'?labApps():''}${listView()}</section>`:'')
 }
 function mapView(){return `<div class="map">${butterfly()}${rooms.slice(0,13).map((r,i)=>i===11&&show?'':goBtn(i,img(i)+t(r)+(!show&&d.visited.includes(i)?' ✓':''))).join('')}</div>`}
 const access=['🎀','👓','📚','💻','🎧','👜','🌸','🪄'],treasures=['Golden key','Rose butterfly','Secret book','Silk ribbon']
@@ -166,3 +166,11 @@ return `<section class="tree"><div>${img(15)}</div><svg viewBox="0 0 1000 80" pr
 }
 function lamp(){return `<svg class="lamp" viewBox="0 0 135 150" aria-hidden="true"><path d="M20 140H115M67 137V52" stroke="#a57051" stroke-width="6" stroke-linecap="round"/><path d="M29 142Q67 119 105 142Z" fill="#c89559"/><path d="M40 18Q67 11 94 18L116 76Q108 86 100 77Q93 86 84 77Q77 86 67 77Q59 86 50 77Q42 86 33 77Q25 86 18 76Z" fill="#edabb5" stroke="#94565c" stroke-width="2"/><path d="M53 18L44 76M82 18L91 76M67 18V76M99 78V102" stroke="#b8777e" fill="none"/><circle cx="99" cy="103" r="4" fill="#b18345"/></svg>`}
 function butterfly(){return `<svg class="butterfly" viewBox="0 0 60 52" aria-hidden="true"><path d="M30 31C-9 -24 -4 27 15 29C-1 48 26 55 30 31C34 55 61 48 45 29C64 27 69 -24 30 31Z" fill="#efb0c6" stroke="#a95c76" stroke-width="2"/><path d="M30 40V25L25 15M30 25L35 15" stroke="#864a52" stroke-width="2" fill="none"/></svg>`}
+function labApps(){
+ const apps=[
+ ['bloom','Bloom','Grow a flower garden by completing daily habits.','Cultive un jardin en suivant tes habitudes.','ازرع حديقة بإكمال عاداتك اليومية.'],
+ ['studybud','StudyBud','Find passages in your notes and practise with flashcards.','Retrouve des passages et révise avec des fiches.','ابحث في ملاحظاتك وراجع بالبطاقات.'],
+ ['pocket-pals','Pocket Pals','Meet your pets and play football or basketball.','Rencontre tes compagnons et joue au foot ou au basket.','العب كرة القدم أو السلة مع حيواناتك الأليفة.']]
+ const lang=[0,1,2][d.lang]??0
+ return '<div class="labShelf">'+apps.map(([slug,name,...copy])=>`<a class="labApp" href="lab/${slug}.html" target="_blank" rel="noopener noreferrer"><img src="lab/${slug}.png" alt=""><strong>${name}</strong><span>${copy[lang]}</span><b>${['Open','Ouvrir','افتح'][lang]} ↗</b></a>`).join('')+'</div>'
+}
