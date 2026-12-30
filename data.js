@@ -25,8 +25,8 @@ const profile={Name:'Aya Mahamdi',Age:"",Location:'Algeria',Introduction:'I’m 
 function defaults(){
 let lists={};tools.filter(Boolean).flatMap(split).forEach(k=>lists[k]=[])
 function seed(k,s,extra={}){lists[k]=split(s).map(Title=>({Title,...extra}))}
-seed('Projects','Linux Processes and Threads|University Absence Tracker|Hotel Reservation System|Business Websites|Future Creations')
-lists.Projects.forEach((r,i)=>Object.assign(r,{Notes:['Independent operating systems project · 5–6 days. A concurrent coach ticket reservation simulator for three agencies.','A personal webpage for tracking university TD and TP absences.','Managing hotel reservations.','Webpages created for businesses.','Upcoming applications, inventions and discoveries.'][i],Status:i===0?'Completed':i===4?'Future':'Unspecified',...(i?{}:{linux:true,Technologies:'C · POSIX threads · GCC · Linux'})}))
+seed('Projects','Linux Processes and Threads|University Absence Tracker|Hotel Reservation System')
+lists.Projects.forEach((r,i)=>Object.assign(r,{Notes:['Independent operating systems project · 5–6 days. A concurrent coach ticket reservation simulator for three agencies.','A personal webpage for tracking university TD and TP absences.','Managing hotel reservations.'][i],Status:i<2?'Completed':'Unspecified',...(i?{}:{linux:true,Technologies:'C · POSIX threads · GCC · Linux'})}))
 seed('Contacts','Email|GitHub|Instagram|TikTok|LinkedIn|Other')
 seed('Achievements','Baccalaureate|Computer science studies|Four languages|Seven years of karate|Karate competition victories|Electronics Fundamentals Workshop certificate|Independent Linux project|Artistic development|Teaching English|Selling handmade jewelry as a child')
 seed('Skills','Computer science|Programming|Artificial intelligence|Mathematics|Scientific exploration|Robotics|Electronics|Web development|Application development|UI/UX|Graphic design|Art|Languages|Teaching|Entrepreneurship|Fashion|Athletics|Personal development',{State:'Unspecified'})

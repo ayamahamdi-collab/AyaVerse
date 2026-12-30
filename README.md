@@ -9,6 +9,8 @@ I’m Aya Mahamdi, a computer science student at the University of Bouira in Alg
 
 Open **Engineering Lab** and choose an app to launch it in a new tab.
 
+- **Linux Processes and Threads** includes two browser demos and the [original ZIP](lab/MiniProjet_SE2_Aya_Mahamdi_G2.zip) with C sources, Makefile, simulation log and report.
+- **University Absence Tracker** tracks attendance by class type.
 - **Bloom** grows a garden as you complete daily habits.
 - **StudyBud** (Cozy Pixel Art) helps you find passages and review flashcards. The optional AI assistant needs a local service.
 - **Pocket Pals** lets you name your pets and play football or basketball.

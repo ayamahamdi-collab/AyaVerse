@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hogwarts Express — Billetterie Multi-Gares | Aya Mahamdi</title>
+  <style>
+    :root {
+      --bg-deep: #120B07;
+      --bg-mid: #1B100A;
+      --bg-warm: #24160F;
+      --glass-bg: rgba(36, 22, 15, 0.88);
+      --glass-bg-elevated: rgba(44, 27, 19, 0.94);
+      --border-copper: rgba(212, 163, 115, 0.28);
+      --border-copper-strong: rgba(212, 163, 115, 0.52);
+
+      --parchment: #F3E8D6;
+      --parchment-muted: #CBBBA6;
+      --copper: #D4A373;
+      --copper-soft: #B8865A;
+
+      --violet: #8B5CF6;
+      --violet-bright: #A78BFA;
+      --rose: #EC4899;
+      --rose-bright: #F472B6;
+      --cyan: #06B6D4;
+      --cyan-bright: #22D3EE;
+      --emerald: #10B981;
+      --emerald-bright: #34D399;
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+
+      --font-display: Georgia, 'Times New Roman', serif;
+      --font-sans: system-ui, 'Segoe UI', -apple-system, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.45);
+      --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--parchment);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.11), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(236, 72, 153, 0.1), transparent 40%),
+        linear-gradient(155deg, var(--bg-deep) 0%, var(--bg-mid) 48%, var(--bg-warm) 100%);
+      background-attachment: fixed;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    :where(button, input, select, [tabindex]):focus-visible {
+      outline: 3px solid var(--cyan-bright);
+      outline-offset: 3px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Glass panel surface */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-copper);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Header */
+    .top-header {
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-header::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--violet), var(--cyan), var(--rose), var(--copper));
+      opacity: 0.78;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 260px;
+    }
+
+    .crest-badge {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.25), rgba(6, 182, 212, 0.16));
+      border: 1px solid var(--border-copper-strong);
+      display: grid;
+      place-items: center;
+      color: var(--parchment);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 24px rgba(139, 92, 246, 0.22);
+    }
+
+    .brand-titles h1 {
+      font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+      color: var(--parchment);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--copper);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Mode Switch */
+    .mode-switch-btn {
+      min-block-size: 46px;
+      padding: 8px 16px 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--parchment);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .mode-switch-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+
+    .mode-switch-btn[aria-checked="false"] {
+      border-color: rgba(236, 72, 153, 0.65);
+      background: rgba(236, 72, 153, 0.15);
+      box-shadow: 0 0 20px rgba(236, 72, 153, 0.2);
+    }
+
+    .switch-track {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.8);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .mode-switch-btn[aria-checked="false"] .switch-track {
+      background: rgba(236, 72, 153, 0.35);
+      border-color: rgba(236, 72, 153, 0.85);
+    }
+
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      transform: translateX(20px);
+      transition: transform var(--transition-fast), background var(--transition-fast);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .mode-switch-btn[aria-checked="false"] .switch-thumb {
+      transform: translateX(0);
+      background: var(--rose-bright);
+    }
+
+    .switch-label-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .switch-caption {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--parchment-muted);
+    }
+
+    .switch-state-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+    }
+
+    .mode-switch-btn[aria-checked="false"] .switch-state-text {
+      color: var(--rose-bright);
+    }
+
+    /* Consistency Badge */
+    .consistency-badge {
+      min-block-size: 46px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--parchment);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: all var(--transition-fast);
+    }
+
+    .consistency-badge.has-alert {
+      border-color: rgba(239, 68, 68, 0.75);
+      background: rgba(239, 68, 68, 0.18);
+      color: #FECACA;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.28);
+      animation: alertPulse 1.8s ease-in-out infinite;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 10px var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .consistency-badge.has-alert .status-dot {
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+    }
+
+    @keyframes alertPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.25); }
+      50% { box-shadow: 0 0 26px rgba(236, 72, 153, 0.45); }
+    }
+
+    /* Section Headings */
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title-row h2 {
+      font-size: 1.12rem;
+      color: var(--parchment);
+    }
+
+    .section-meta {
+      font-size: 0.82rem;
+      color: var(--copper);
+    }
+
+    /* 5 Hogwarts Express Routes Status Bar */
+    .routes-section {
+      padding: 16px 20px;
+    }
+
+    .routes-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .route-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-copper);
+      background: rgba(18, 11, 7, 0.65);
+      color: var(--parchment);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .route-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--violet-bright);
+      background: rgba(36, 22, 15, 0.92);
+    }
+
+    .route-card.is-selected {
+      border-color: var(--cyan);
+      background: linear-gradient(155deg, rgba(139, 92, 246, 0.18), rgba(6, 182, 212, 0.14));
+      box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.4), 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .route-card.is-full {
+      border-color: rgba(236, 72, 153, 0.52);
+    }
+
+    .route-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--copper);
+    }
+
+    .route-dep-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(212, 163, 115, 0.14);
+      border: 1px solid rgba(212, 163, 115, 0.28);
+      color: var(--parchment);
+      font-weight: 600;
+    }
+
+    .route-name {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--parchment);
+      line-height: 1.3;
+    }
+
+    .route-progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .route-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), var(--cyan));
+      transition: width 260ms ease;
+    }
+
+    .route-card.is-full .route-progress-fill {
+      background: linear-gradient(90deg, var(--rose), var(--red));
+    }
+
+    .route-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .route-fill-text {
+      color: var(--cyan-bright);
+    }
+
+    .route-card.is-full .route-fill-text {
+      color: var(--rose-bright);
+    }
+
+    .route-lock-mini {
+      font-size: 0.72rem;
+      color: var(--parchment-muted);
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .left-column,
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Stations Tabs & Counters */
+    .stations-panel {
+      padding: 18px 20px;
+    }
+
+    .tablist {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      background: rgba(18, 11, 7, 0.7);
+      border: 1px solid var(--border-copper);
+      margin-bottom: 16px;
+    }
+
+    .station-tab {
+      min-block-size: 44px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--parchment-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+
+    .station-tab:hover {
+      color: var(--parchment);
+      background: rgba(212, 163, 115, 0.08);
+    }
+
+    .station-tab[aria-selected="true"] {
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.28), rgba(6, 182, 212, 0.18));
+      border-color: rgba(139, 92, 246, 0.55);
+      color: var(--parchment);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .station-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--copper);
+    }
+
+    .counters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .counter-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-copper);
+      background: rgba(18, 11, 7, 0.62);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .counter-card[data-house="gryffindor"] {
+      border-left: 4px solid var(--rose);
+    }
+    .counter-card[data-house="hufflepuff"] {
+      border-left: 4px solid var(--copper);
+    }
+    .counter-card[data-house="ravenclaw"] {
+      border-left: 4px solid var(--cyan);
+    }
+    .counter-card[data-house="slytherin"] {
+      border-left: 4px solid var(--emerald);
+    }
+
+    .counter-card.is-working {
+      transform: translateY(-2px);
+      border-color: var(--violet-bright);
+      background: linear-gradient(155deg, rgba(139, 92, 246, 0.2), rgba(36, 22, 15, 0.92));
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.32);
+      animation: counterGlow 0.85s ease-in-out infinite alternate;
+    }
+
+    @keyframes counterGlow {
+      from { box-shadow: 0 0 12px rgba(139, 92, 246, 0.28); }
+      to { box-shadow: 0 0 26px rgba(6, 182, 212, 0.42); }
+    }
+
+    .counter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .counter-house {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--parchment);
+    }
+
+    .counter-state-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: var(--emerald-bright);
+    }
+
+    .counter-card.is-working .counter-state-pill {
+      background: rgba(139, 92, 246, 0.24);
+      border-color: rgba(167, 139, 250, 0.7);
+      color: #EDE9FE;
+    }
+
+    .counter-trait {
+      font-size: 0.78rem;
+      color: var(--copper);
+    }
+
+    .counter-task {
+      font-size: 0.82rem;
+      color: var(--parchment-muted);
+      min-height: 2.2em;
+    }
+
+    .counter-card.is-working .counter-task {
+      color: var(--cyan-bright);
+      font-weight: 600;
+    }
+
+    /* Ticket Issuance Panel */
+    .issuance-panel {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--parchment);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--copper);
+      font-weight: 400;
+    }
+
+    .text-input,
+    .select-input {
+      min-block-size: 42px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-copper-strong);
+      background: rgba(18, 11, 7, 0.85);
+      color: var(--parchment);
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .text-input:hover,
+    .select-input:hover {
+      border-color: var(--copper);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-copper);
+      background: rgba(18, 11, 7, 0.52);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--violet);
+      cursor: pointer;
+    }
+
+    .checkbox-row label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--parchment);
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .roundtrip-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(139, 92, 246, 0.5);
+      background: rgba(139, 92, 246, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .roundtrip-box[hidden] {
+      display: none;
+    }
+
+    .lock-order-chip {
+      font-size: 0.8rem;
+      color: var(--cyan-bright);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .btn {
+      min-block-size: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast), background var(--transition-fast);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--violet), #6D28D9);
+      border-color: rgba(167, 139, 250, 0.55);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.28);
+    }
+
+    .btn-concurrent {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.22));
+      border-color: rgba(6, 182, 212, 0.55);
+      color: var(--parchment);
+    }
+
+    .btn-fill {
+      background: rgba(212, 163, 115, 0.14);
+      border-color: var(--border-copper-strong);
+      color: var(--parchment);
+    }
+
+    .btn-depart {
+      width: 100%;
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-depart[hidden] {
+      display: none;
+    }
+
+    /* Narrative Banner */
+    .narrative-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      background: rgba(6, 182, 212, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .narrative-banner.is-warning {
+      border-color: rgba(236, 72, 153, 0.6);
+      background: rgba(236, 72, 153, 0.12);
+    }
+
+    .narrative-banner.is-success {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .narrative-kicker {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--cyan-bright);
+    }
+
+    .narrative-banner.is-warning .narrative-kicker {
+      color: var(--rose-bright);
+    }
+
+    .narrative-banner.is-success .narrative-kicker {
+      color: var(--emerald-bright);
+    }
+
+    .narrative-text {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--parchment);
+    }
+
+    /* Train 40-Seat Visualization */
+    .train-panel {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .train-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .train-route-sub {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--copper);
+    }
+
+    .lock-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lock-badge.is-locked {
+      border-color: rgba(139, 92, 246, 0.7);
+      background: rgba(139, 92, 246, 0.22);
+      color: #EDE9FE;
+    }
+
+    .lock-badge.is-full {
+      border-color: rgba(236, 72, 153, 0.75);
+      background: rgba(236, 72, 153, 0.2);
+      color: #FBCFE8;
+    }
+
+    .lock-badge.is-unprotected {
+      border-color: rgba(236, 72, 153, 0.5);
+      background: rgba(236, 72, 153, 0.1);
+      color: var(--rose-bright);
+    }
+
+    .train-metrics-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .metric-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(18, 11, 7, 0.65);
+      border: 1px solid var(--border-copper);
+      color: var(--parchment-muted);
+    }
+
+    .metric-chip strong {
+      color: var(--parchment);
+    }
+
+    .metric-chip.is-collision strong {
+      color: var(--rose-bright);
+    }
+
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .seat-cell {
+      min-height: 60px;
+      padding: 6px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(212, 163, 115, 0.22);
+      background: rgba(18, 11, 7, 0.68);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+      position: relative;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .seat-cell.is-occupied {
+      border-color: rgba(139, 92, 246, 0.52);
+      background: linear-gradient(155deg, rgba(139, 92, 246, 0.22), rgba(6, 182, 212, 0.12));
+    }
+
+    .seat-cell.is-collision {
+      border-color: var(--red);
+      background: linear-gradient(155deg, rgba(239, 68, 68, 0.28), rgba(236, 72, 153, 0.2));
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+    }
+
+    .seat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.68rem;
+      color: var(--copper);
+      font-weight: 600;
+    }
+
+    .seat-dub-badge {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .seat-occupant {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seat-cell:not(.is-occupied) .seat-occupant {
+      color: rgba(203, 187, 166, 0.45);
+      font-weight: 400;
+      font-size: 0.74rem;
+    }
+
+    /* Bottom Grid: Tickets + journal.log */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .tickets-panel,
+    .journal-panel {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tickets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-copper);
+      color: var(--parchment-muted);
+      font-size: 0.9rem;
+    }
+
+    .ticket-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-copper);
+      background: rgba(18, 11, 7, 0.7);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color var(--transition-fast);
+    }
+
+    .ticket-card.is-collision {
+      border-color: rgba(239, 68, 68, 0.75);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .ticket-card.is-departed {
+      opacity: 0.72;
+    }
+
+    .ticket-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .ticket-headline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--parchment);
+    }
+
+    .ticket-code-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: var(--violet-bright);
+    }
+
+    .ticket-tag {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .ticket-tag.tag-ar {
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: var(--cyan-bright);
+    }
+
+    .ticket-tag.tag-dub {
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(239, 68, 68, 0.7);
+      color: #FECACA;
+    }
+
+    .ticket-tag.tag-departed {
+      background: rgba(212, 163, 115, 0.15);
+      border: 1px solid var(--border-copper);
+      color: var(--copper);
+    }
+
+    .ticket-meta {
+      font-size: 0.8rem;
+      color: var(--parchment-muted);
+    }
+
+    .ticket-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      min-block-size: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-view {
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: var(--cyan-bright);
+    }
+
+    .btn-cancel {
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      color: var(--rose-bright);
+    }
+
+    /* journal.log Grimoire */
+    .journal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      min-block-size: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-copper);
+      background: rgba(18, 11, 7, 0.6);
+      color: var(--parchment-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: rgba(139, 92, 246, 0.25);
+      border-color: var(--violet-bright);
+      color: var(--parchment);
+    }
+
+    .journal-console {
+      height: 390px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-copper);
+      background: rgba(10, 6, 4, 0.88);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-line {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border-left: 3px solid var(--copper-soft);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--parchment);
+      word-break: break-word;
+    }
+
+    .log-line.type-res { border-left-color: var(--emerald); }
+    .log-line.type-ar { border-left-color: var(--violet); }
+    .log-line.type-alert {
+      border-left-color: var(--red);
+      background: rgba(239, 68, 68, 0.1);
+      color: #FECACA;
+    }
+    .log-line.type-cancel { border-left-color: var(--rose); }
+    .log-line.type-depart {
+      border-left-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.08);
+    }
+
+    .log-time {
+      color: var(--copper);
+      margin-right: 6px;
+    }
+
+    /* Native Modal Dialog: Carte d'Embarquement Platform 9¾ */
+    dialog#boarding-pass-dialog {
+      border: 1px solid var(--border-copper-strong);
+      border-radius: 20px;
+      padding: 0;
+      width: min(92vw, 680px);
+      background: linear-gradient(160deg, #1E130D, #120B07);
+      color: var(--parchment);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    dialog#boarding-pass-dialog::backdrop {
+      background: rgba(8, 4, 2, 0.76);
+      backdrop-filter: blur(6px);
+    }
+
+    .bp-wrapper {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .bp-card {
+      border-radius: 16px;
+      border: 2px solid var(--copper);
+      background: linear-gradient(155deg, rgba(44, 27, 19, 0.96), rgba(22, 13, 8, 0.98));
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+    }
+
+    .bp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px dashed var(--border-copper-strong);
+      padding-bottom: 14px;
+    }
+
+    .bp-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bp-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid var(--copper);
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.35), rgba(36, 22, 15, 0.9));
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--parchment);
+    }
+
+    .bp-header h2 {
+      font-size: 1.25rem;
+      color: var(--parchment);
+    }
+
+    .bp-sub {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--copper);
+    }
+
+    .bp-number-box {
+      text-align: right;
+    }
+
+    .bp-number-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--copper);
+    }
+
+    .bp-number-val {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cyan-bright);
+    }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+    }
+
+    .bp-field-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--copper);
+      margin-bottom: 2px;
+    }
+
+    .bp-field-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--parchment);
+    }
+
+    .bp-warning-stamp {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--red);
+      background: rgba(239, 68, 68, 0.16);
+      color: #FECACA;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .bp-warning-stamp[hidden] {
+      display: none;
+    }
+
+    /* Pure CSS Barcode */
+    .bp-barcode-section {
+      border-top: 1px dashed var(--border-copper-strong);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .css-barcode {
+      width: 100%;
+      max-width: 420px;
+      height: 54px;
+      padding: 8px 14px;
+      background: var(--parchment);
+      border-radius: 8px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .bar-line {
+      background: #120B07;
+      flex-shrink: 0;
+    }
+
+    .bp-barcode-caption {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: var(--copper);
+    }
+
+    .bp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .routes-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .workspace-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 14px;
+      }
+      .routes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tablist,
+      .counters-grid,
+      .form-grid,
+      .actions-row,
+      .bp-grid {
+        grid-template-columns: 1fr;
+      }
+      .seats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Print Stylesheet: Print ONLY the Boarding Pass cleanly */
+    @media print {
+      @page {
+        size: auto;
+        margin: 12mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        color: #120B07 !important;
+      }
+
+      .app-shell,
+      .no-print {
+        display: none !important;
+      }
+
+      dialog#boarding-pass-dialog[open] {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        color: #120B07 !important;
+      }
+
+      dialog#boarding-pass-dialog::backdrop {
+        display: none !important;
+      }
+
+      .bp-wrapper {
+        padding: 0 !important;
+      }
+
+      .bp-card {
+        background: #FAF6F0 !important;
+        color: #120B07 !important;
+        border: 2px solid #8A5A36 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .bp-header h2,
+      .bp-field-val,
+      .bp-emblem {
+        color: #120B07 !important;
+      }
+
+      .bp-sub,
+      .bp-number-label,
+      .bp-field-label,
+      .bp-barcode-caption {
+        color: #5C3D24 !important;
+      }
+
+      .bp-number-val {
+        color: #4C1D95 !important;
+      }
+
+      .bp-emblem {
+        background: #EFE4D4 !important;
+        border-color: #8A5A36 !important;
+      }
+
+      .css-barcode {
+        background: #FFFFFF !important;
+        border: 1px solid #8A5A36 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .bar-line {
+        background: #000000 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="glass-card top-header">
+      <div class="brand-block">
+        <div class="crest-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+            <line x1="4" y1="22" x2="4" y2="15"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>Hogwarts Express — Billetterie Multi-Gares</h1>
+          <p class="brand-subtitle">Aya Mahamdi • Groupe 2 • Platform 9¾ • Synchronisation POSIX Threads</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button
+          id="mode-switch"
+          type="button"
+          class="mode-switch-btn"
+          role="switch"
+          aria-checked="true"
+          aria-label="Mode de synchronisation des guichets"
+        >
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+          <span class="switch-label-group">
+            <span class="switch-caption">Synchronisation</span>
+            <span id="mode-switch-text" class="switch-state-text">Sortilège Verrou (Partie 2)</span>
+          </span>
+        </button>
+
+        <div id="consistency-badge" class="consistency-badge" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="consistency-text">0 billet actif • 0 doublon</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 5 Hogwarts Express Routes Quick Status Bar -->
+      <section class="glass-card routes-section" aria-labelledby="routes-heading">
+        <div class="section-title-row">
+          <h2 id="routes-heading">État des 5 Lignes du Hogwarts Express (40 places par rame)</h2>
+          <span class="section-meta">Cliquez sur une ligne pour inspecter ses compartiments</span>
+        </div>
+        <div id="routes-grid" class="routes-grid"></div>
+      </section>
+
+      <!-- Workspace Grid: Left (Stations + Issuance) | Right (40-Seat Train) -->
+      <div class="workspace-grid" style="margin-top: 20px;">
+        <div class="left-column">
+          <!-- 3 Magical Stations (Tabs) + 4 Hogwarts House Counters -->
+          <section class="glass-card stations-panel" aria-labelledby="stations-heading">
+            <div class="section-title-row">
+              <h2 id="stations-heading">Gares Magiques &amp; Guichets Maisons</h2>
+              <span class="section-meta">3 agences × 4 guichets parallèles</span>
+            </div>
+
+            <div id="station-tablist" class="tablist" role="tablist" aria-label="Gares du Hogwarts Express">
+              <button type="button" class="station-tab" role="tab" id="tab-station-0" aria-selected="true" aria-controls="station-panel" tabindex="0" data-station="0">
+                Gare 1 — King's Cross (Platform 9¾)
+              </button>
+              <button type="button" class="station-tab" role="tab" id="tab-station-1" aria-selected="false" aria-controls="station-panel" tabindex="-1" data-station="1">
+                Gare 2 — Hogsmeade
+              </button>
+              <button type="button" class="station-tab" role="tab" id="tab-station-2" aria-selected="false" aria-controls="station-panel" tabindex="-1" data-station="2">
+                Gare 3 — Diagon Alley
+              </button>
+            </div>
+
+            <div id="station-panel" role="tabpanel" aria-labelledby="tab-station-0">
+              <div class="station-summary-bar">
+                <span id="active-station-desc">Agence active : Gare 1 — King's Cross (Platform 9¾)</span>
+                <span>File circulaire : 4 consommateurs</span>
+              </div>
+              <div id="counters-grid" class="counters-grid"></div>
+            </div>
+          </section>
+
+          <!-- Ticket Issuance Panel -->
+          <section class="glass-card issuance-panel" aria-labelledby="issuance-heading">
+            <div class="section-title-row" style="margin-bottom: 0;">
+              <h2 id="issuance-heading">Émission de Billets &amp; Simulation de Concurrence</h2>
+              <span id="rotation-indicator" class="section-meta">Prochain voyageur : 1/24</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="traveler-input">
+                  <span>Nom du voyageur</span>
+                  <span class="field-hint">Rotation auto (24 noms)</span>
+                </label>
+                <input
+                  id="traveler-input"
+                  class="text-input"
+                  type="text"
+                  value="Aya"
+                  autocomplete="off"
+                  placeholder="Ex : Aya, Harry, Hermione..."
+                >
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="route-aller-select">
+                  <span>Ligne Aller</span>
+                  <span class="field-hint">Synchronisée</span>
+                </label>
+                <select id="route-aller-select" class="select-input"></select>
+              </div>
+
+              <div class="field-group full-span">
+                <div class="checkbox-row">
+                  <input id="roundtrip-checkbox" type="checkbox">
+                  <label for="roundtrip-checkbox">Billet Aller-Retour (Partie 5 — Verrouillage ordonné sans interblocage)</label>
+                </div>
+              </div>
+
+              <div id="roundtrip-box" class="roundtrip-box field-group full-span" hidden>
+                <div class="field-group">
+                  <label class="field-label" for="route-retour-select">
+                    <span>Ligne Retour (distincte de l'aller)</span>
+                    <span class="field-hint">Réservation atomique</span>
+                  </label>
+                  <select id="route-retour-select" class="select-input"></select>
+                </div>
+                <div id="lock-order-chip" class="lock-order-chip">
+                  Ordre de verrouillage anti-deadlock : Ligne 1 → Ligne 2 (min → max)
+                </div>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button id="btn-issue-one" type="button" class="btn btn-primary">
+                Émettre un billet
+              </button>
+              <button id="btn-test-four" type="button" class="btn btn-concurrent">
+                Tester 4 voyageurs en même temps
+              </button>
+              <button id="btn-fill-train" type="button" class="btn btn-fill">
+                Remplir cette rame (40/40)
+              </button>
+            </div>
+
+            <div id="narrative-banner" class="narrative-banner" role="status" aria-live="polite">
+              <span id="narrative-kicker" class="narrative-kicker">Ce qui se passe</span>
+              <p id="narrative-text" class="narrative-text">
+                Système prêt en mode « Sortilège Verrou (Partie 2) ». Chaque rame possède son propre verrou mutex pour éviter toute surréservation.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: 40-Seat Train Visualization & Departure -->
+        <div class="right-column">
+          <section class="glass-card train-panel" aria-labelledby="train-heading">
+            <div class="train-header">
+              <div>
+                <h2 id="train-heading">Rame sélectionnée : King's Cross → Hogwarts</h2>
+                <p id="train-sub" class="train-route-sub">Départ n°1 • 40 compartiments numérotés</p>
+              </div>
+              <div id="train-lock-badge" class="lock-badge">
+                Rame libre (sortilège prêt)
+              </div>
+            </div>
+
+            <div class="train-metrics-strip">
+              <div class="metric-chip">Places occupées : <strong id="metric-occupied">0 / 40</strong></div>
+              <div class="metric-chip">Billets émis (rame) : <strong id="metric-tickets">0</strong></div>
+              <div id="metric-collision-chip" class="metric-chip">Doublons sur rame : <strong id="metric-collisions">0</strong></div>
+            </div>
+
+            <div id="seats-grid" class="seats-grid" role="list" aria-label="Plan des 40 places de la rame sélectionnée"></div>
+
+            <button id="btn-depart" type="button" class="btn btn-depart" hidden>
+              Faire partir le Hogwarts Express (Nouveau départ)
+            </button>
+          </section>
+        </div>
+      </div>
+
+      <!-- Bottom Grid: Issued Tickets + journal.log Grimoire -->
+      <div class="bottom-grid" style="margin-top: 20px;">
+        <section class="glass-card tickets-panel" aria-labelledby="tickets-heading">
+          <div class="section-title-row" style="margin-bottom: 0;">
+            <h2 id="tickets-heading">Billets Hogwarts Express émis</h2>
+            <span id="tickets-count-label" class="section-meta">0 billet enregistré</span>
+          </div>
+          <div id="tickets-list" class="tickets-list">
+            <div class="empty-state">Aucun billet émis pour le moment. Utilisez le panneau ci-dessus pour réserver une place à bord du Hogwarts Express.</div>
+          </div>
+        </section>
+
+        <section class="glass-card journal-panel" aria-labelledby="journal-heading">
+          <div class="journal-toolbar">
+            <div>
+              <h2 id="journal-heading">Grimoire <code>journal.log</code> (Partie 4)</h2>
+              <span class="section-meta">Thread journal centralisé • Traces horodatées</span>
+            </div>
+            <div class="filter-pills" role="group" aria-label="Filtrer les entrées du journal">
+              <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">Tout</button>
+              <button type="button" class="filter-pill" data-filter="res" aria-pressed="false">Ventes</button>
+              <button type="button" class="filter-pill" data-filter="alert" aria-pressed="false">Alertes</button>
+              <button type="button" class="filter-pill" data-filter="depart" aria-pressed="false">Départs</button>
+            </div>
+          </div>
+          <div id="journal-console" class="journal-console" role="region" aria-labelledby="journal-heading" tabindex="0"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Native Modal Dialog: Carte d'Embarquement Platform 9¾ -->
+  <dialog id="boarding-pass-dialog" aria-labelledby="bp-title">
+    <div class="bp-wrapper">
+      <div class="bp-card">
+        <div class="bp-header">
+          <div class="bp-brand">
+            <div class="bp-emblem" aria-hidden="true">9¾</div>
+            <div>
+              <h2 id="bp-title">Carte d'Embarquement — Platform 9¾</h2>
+              <p class="bp-sub">Hogwarts Express • Service Officiel Multi-Gares</p>
+            </div>
+          </div>
+          <div class="bp-number-box">
+            <span class="bp-number-label">N° Billet</span>
+            <span id="bp-code" class="bp-number-val">HX-0001</span>
+          </div>
+        </div>
+
+        <div class="bp-grid">
+          <div>
+            <span class="bp-field-label">Voyageur</span>
+            <span id="bp-traveler" class="bp-field-val">Aya</span>
+          </div>
+          <div>
+            <span class="bp-field-label">Place attribuée</span>
+            <span id="bp-seat" class="bp-field-val">Place 01 / 40</span>
+          </div>
+          <div>
+            <span class="bp-field-label">Ligne ferroviaire</span>
+            <span id="bp-route" class="bp-field-val">King's Cross → Hogwarts</span>
+          </div>
+          <div>
+            <span class="bp-field-label">Départ</span>
+            <span id="bp-departure" class="bp-field-val">Départ n°1</span>
+          </div>
+          <div>
+            <span class="bp-field-label">Gare &amp; Guichet</span>
+            <span id="bp-counter" class="bp-field-val">Gare 1 — King's Cross • Gryffindor</span>
+          </div>
+          <div>
+            <span class="bp-field-label">Type &amp; Horodatage</span>
+            <span id="bp-meta" class="bp-field-val">Aller simple • --:--:--</span>
+          </div>
+        </div>
+
+        <div id="bp-warning" class="bp-warning-stamp" hidden>
+          ALERTE DOUBLON (Sans Verrou) : cette place a subi une collision concurrente !
+        </div>
+
+        <div class="bp-barcode-section">
+          <div id="bp-barcode" class="css-barcode" aria-hidden="true"></div>
+          <span id="bp-barcode-caption" class="bp-barcode-caption">*HX0001-P01-D1*</span>
+        </div>
+      </div>
+
+      <div class="bp-actions no-print">
+        <button id="bp-print-btn" type="button" class="btn btn-primary">Imprimer / PDF</button>
+        <button id="bp-close-btn" type="button" class="btn btn-fill">Fermer</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const NB_SEATS = 40;
+
+      const TRAVELER_NAMES = [
+        'Aya', 'Adam', 'Hanya', 'Maria', 'Malak', 'Rahma',
+        'Harry', 'Hermione', 'Ron', 'Nevil', 'Luna', 'Drako',
+        'Ginny', 'Fred', 'George', 'Cedric', 'Sirius', 'Remus',
+        'Dumbledore', 'McGonagall', 'Snape', 'Hagrid', 'Dobby', 'Bellatrix'
+      ];
+
+      const SIMULTANEOUS_FOUR = ['Hanya', 'Maria', 'Malak', 'Rahma'];
+
+      const STATIONS = [
+        { id: 0, short: 'Gare 1 — King\'s Cross', full: 'Gare 1 — King\'s Cross (Platform 9¾)' },
+        { id: 1, short: 'Gare 2 — Hogsmeade', full: 'Gare 2 — Hogsmeade' },
+        { id: 2, short: 'Gare 3 — Diagon Alley', full: 'Gare 3 — Diagon Alley' }
+      ];
+
+      const HOUSES = [
+        { id: 0, key: 'gryffindor', name: 'Gryffindor', subtitle: 'Guichet 1 • Courage' },
+        { id: 1, key: 'hufflepuff', name: 'Hufflepuff', subtitle: 'Guichet 2 • Loyauté' },
+        { id: 2, key: 'ravenclaw', name: 'Ravenclaw', subtitle: 'Guichet 3 • Sagesse' },
+        { id: 3, key: 'slytherin', name: 'Slytherin', subtitle: 'Guichet 4 • Ambition' }
+      ];
+
+      const ROUTE_NAMES = [
+        'King\'s Cross → Hogwarts',
+        'Hogwarts → Hogsmeade',
+        'Hogsmeade → Diagon Alley',
+        'Diagon Alley → Godric\'s Hollow',
+        'Godric\'s Hollow → King\'s Cross'
+      ];
+
+      const state = {
+        verrouMode: true,
+        activeStation: 0,
+        selectedRoute: 0,
+        nameCursor: 0,
+        ticketSeq: 0,
+        journalFilter: 'all',
+        counters: STATIONS.map(() =>
+          HOUSES.map(() => ({ busy: false, traveler: '', task: 'En attente de voyageur' }))
+        ),
+        routes: ROUTE_NAMES.map((name, idx) => ({
+          id: idx,
+          name,
+          departure: 1,
+          lockedBy: null,
+          mutexChain: Promise.resolve(),
+          seats: Array.from({ length: NB_SEATS }, () => ({ tickets: [] }))
+        })),
+        tickets: [],
+        logs: []
+      };
+
+      const el = {
+        modeSwitch: document.getElementById('mode-switch'),
+        modeSwitchText: document.getElementById('mode-switch-text'),
+        consistencyBadge: document.getElementById('consistency-badge'),
+        consistencyText: document.getElementById('consistency-text'),
+        routesGrid: document.getElementById('routes-grid'),
+        stationTabs: Array.from(document.querySelectorAll('.station-tab')),
+        stationPanel: document.getElementById('station-panel'),
+        activeStationDesc: document.getElementById('active-station-desc'),
+        countersGrid: document.getElementById('counters-grid'),
+        travelerInput: document.getElementById('traveler-input'),
+        rotationIndicator: document.getElementById('rotation-indicator'),
+        routeAllerSelect: document.getElementById('route-aller-select'),
+        roundtripCheckbox: document.getElementById('roundtrip-checkbox'),
+        roundtripBox: document.getElementById('roundtrip-box'),
+        routeRetourSelect: document.getElementById('route-retour-select'),
+        lockOrderChip: document.getElementById('lock-order-chip'),
+        btnIssueOne: document.getElementById('btn-issue-one'),
+        btnTestFour: document.getElementById('btn-test-four'),
+        btnFillTrain: document.getElementById('btn-fill-train'),
+        narrativeBanner: document.getElementById('narrative-banner'),
+        narrativeKicker: document.getElementById('narrative-kicker'),
+        narrativeText: document.getElementById('narrative-text'),
+        trainHeading: document.getElementById('train-heading'),
+        trainSub: document.getElementById('train-sub'),
+        trainLockBadge: document.getElementById('train-lock-badge'),
+        metricOccupied: document.getElementById('metric-occupied'),
+        metricTickets: document.getElementById('metric-tickets'),
+        metricCollisionChip: document.getElementById('metric-collision-chip'),
+        metricCollisions: document.getElementById('metric-collisions'),
+        seatsGrid: document.getElementById('seats-grid'),
+        btnDepart: document.getElementById('btn-depart'),
+        ticketsCountLabel: document.getElementById('tickets-count-label'),
+        ticketsList: document.getElementById('tickets-list'),
+        journalConsole: document.getElementById('journal-console'),
+        filterPills: Array.from(document.querySelectorAll('.filter-pill')),
+        dialog: document.getElementById('boarding-pass-dialog'),
+        bpCode: document.getElementById('bp-code'),
+        bpTraveler: document.getElementById('bp-traveler'),
+        bpSeat: document.getElementById('bp-seat'),
+        bpRoute: document.getElementById('bp-route'),
+        bpDeparture: document.getElementById('bp-departure'),
+        bpCounter: document.getElementById('bp-counter'),
+        bpMeta: document.getElementById('bp-meta'),
+        bpWarning: document.getElementById('bp-warning'),
+        bpBarcode: document.getElementById('bp-barcode'),
+        bpBarcodeCaption: document.getElementById('bp-barcode-caption'),
+        bpPrintBtn: document.getElementById('bp-print-btn'),
+        bpCloseBtn: document.getElementById('bp-close-btn')
+      };
+
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      function formatTime(date = new Date()) {
+        return date.toLocaleTimeString('fr-FR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getRouteOccupiedCount(route) {
+        let count = 0;
+        for (const seat of route.seats) {
+          if (seat.tickets.length > 0) count++;
+        }
+        return count;
+      }
+
+      function getRouteTicketsCount(route) {
+        let count = 0;
+        for (const seat of route.seats) {
+          count += seat.tickets.length;
+        }
+        return count;
+      }
+
+      function getRouteCollisionCount(route) {
+        let collisions = 0;
+        for (const seat of route.seats) {
+          if (seat.tickets.length > 1) {
+            collisions += seat.tickets.length - 1;
+          }
+        }
+        return collisions;
+      }
+
+      function findFirstFreeSeatIndex(route) {
+        for (let i = 0; i < NB_SEATS; i++) {
+          if (route.seats[i].tickets.length === 0) return i;
+        }
+        return -1;
+      }
+
+      function setNarrative(kicker, message, tone = 'info') {
+        el.narrativeKicker.textContent = kicker;
+        el.narrativeText.textContent = message;
+        el.narrativeBanner.classList.remove('is-warning', 'is-success');
+        if (tone === 'warning') el.narrativeBanner.classList.add('is-warning');
+        if (tone === 'success') el.narrativeBanner.classList.add('is-success');
+      }
+
+      function pushLog(type, source, detail) {
+        const entry = {
+          time: formatTime(),
+          type,
+          source,
+          detail
+        };
+        state.logs.unshift(entry);
+        if (state.logs.length > 250) state.logs.pop();
+        renderJournal();
+      }
+
+      function acquireRouteMutex(routeIdx, stationIdx, houseIdx) {
+        const route = state.routes[routeIdx];
+        const prev = route.mutexChain;
+        let releaseFn;
+        const next = new Promise((resolve) => {
+          releaseFn = resolve;
+        });
+        route.mutexChain = prev.then(() => next);
+
+        return prev.then(() => {
+          route.lockedBy = {
+            stationIdx,
+            houseIdx,
+            label: `${STATIONS[stationIdx].short} • ${HOUSES[houseIdx].name}`
+          };
+          renderRoutes();
+          renderTrain();
+          return () => {
+            if (
+              route.lockedBy &&
+              route.lockedBy.stationIdx === stationIdx &&
+              route.lockedBy.houseIdx === houseIdx
+            ) {
+              route.lockedBy = null;
+            }
+            releaseFn();
+            renderRoutes();
+            renderTrain();
+          };
+        });
+      }
+
+      function nextTicketCode() {
+        state.ticketSeq += 1;
+        return `HX-${String(state.ticketSeq).padStart(4, '0')}`;
+      }
+
+      function pickAvailableCounter(stationIdx) {
+        const counters = state.counters[stationIdx];
+        const freeIdx = counters.findIndex((c) => !c.busy);
+        if (freeIdx !== -1) return freeIdx;
+        return Math.floor(Math.random() * 4);
+      }
+
+      function setCounterState(stationIdx, houseIdx, busy, traveler = '', task = 'En attente de voyageur') {
+        state.counters[stationIdx][houseIdx] = { busy, traveler, task };
+        if (stationIdx === state.activeStation) {
+          renderCounters();
+        }
+      }
+
+      function createTicketRecord({ traveler, routeIdx, seatIdx, stationIdx, houseIdx, isRoundTrip, legLabel, collided }) {
+        const route = state.routes[routeIdx];
+        const ticket = {
+          id: nextTicketCode(),
+          traveler,
+          routeIdx,
+          routeName: route.name,
+          seatIdx,
+          departure: route.departure,
+          stationIdx,
+          stationName: STATIONS[stationIdx].short,
+          houseIdx,
+          houseName: HOUSES[houseIdx].name,
+          isRoundTrip,
+          legLabel,
+          collided,
+          departed: false,
+          timestamp: formatTime()
+        };
+        route.seats[seatIdx].tickets.push(ticket);
+        state.tickets.unshift(ticket);
+        return ticket;
+      }
+
+      function advanceTravelerName() {
+        state.nameCursor = (state.nameCursor + 1) % TRAVELER_NAMES.length;
+        el.travelerInput.value = TRAVELER_NAMES[state.nameCursor];
+        el.rotationIndicator.textContent = `Prochain voyageur : ${state.nameCursor + 1}/${TRAVELER_NAMES.length}`;
+      }
+
+      async function executeSingleCounterBooking({
+        traveler,
+        routeIdx,
+        retourIdx = null,
+        stationIdx,
+        houseIdx,
+        preScannedSeat = null,
+        preScannedRetourSeat = null
+      }) {
+        const house = HOUSES[houseIdx];
+        const station = STATIONS[stationIdx];
+        const isRoundTrip = retourIdx !== null;
+
+        setCounterState(stationIdx, houseIdx, true, traveler, `Traitement de ${traveler}…`);
+
+        if (state.verrouMode) {
+          if (!isRoundTrip) {
+            setCounterState(stationIdx, houseIdx, true, traveler, `Demande verrou Ligne ${routeIdx + 1}`);
+            const release = await acquireRouteMutex(routeIdx, stationIdx, houseIdx);
+            try {
+              const route = state.routes[routeIdx];
+              const freeIdx = findFirstFreeSeatIndex(route);
+              if (freeIdx === -1) {
+                setNarrative(
+                  'Ventes arrêtées (40/40)',
+                  `${station.short} • ${house.name} : la ligne « ${route.name} » est complète (40/40). Aucune place attribuée à ${traveler}.`,
+                  'warning'
+                );
+                pushLog('alert', `${station.short} • ${house.name}`, `COMPLET (40/40) — Réservation refusée pour ${traveler} sur ${route.name}`);
+                return { ok: false };
+              }
+
+              setCounterState(stationIdx, houseIdx, true, traveler, `Section critique : Place ${freeIdx + 1}`);
+              setNarrative(
+                'Sortilège Verrou actif (Partie 2)',
+                `${station.short} • ${house.name} détient le mutex de « ${route.name} » et attribue la Place ${freeIdx + 1} à ${traveler}.`,
+                'info'
+              );
+              await sleep(290);
+
+              const ticket = createTicketRecord({
+                traveler,
+                routeIdx,
+                seatIdx: freeIdx,
+                stationIdx,
+                houseIdx,
+                isRoundTrip: false,
+                legLabel: 'Aller simple',
+                collided: false
+              });
+
+              pushLog(
+                'res',
+                `${station.short} • ${house.name}`,
+                `Billet ${ticket.id} — ${traveler} → ${route.name} (Place ${freeIdx + 1}, Dép. ${route.departure})`
+              );
+              setNarrative(
+                'Billet émis avec succès',
+                `${traveler} a obtenu la Place ${freeIdx + 1} sur « ${route.name} » (${ticket.id}). Verrou libéré sans collision.`,
+                'success'
+              );
+              return { ok: true, tickets: [ticket] };
+            } finally {
+              release();
+              setCounterState(stationIdx, houseIdx, false);
+              renderAll();
+            }
+          } else {
+            const firstIdx = Math.min(routeIdx, retourIdx);
+            const secondIdx = Math.max(routeIdx, retourIdx);
+
+            setCounterState(stationIdx, houseIdx, true, traveler, `Verrou min→max (${firstIdx + 1} → ${secondIdx + 1})`);
+            setNarrative(
+              'Aller-Retour anti-deadlock (Partie 5)',
+              `${station.short} • ${house.name} verrouille d'abord la Ligne ${firstIdx + 1} puis la Ligne ${secondIdx + 1} (ordre min → max) pour ${traveler}.`,
+              'info'
+            );
+
+            const releaseFirst = await acquireRouteMutex(firstIdx, stationIdx, houseIdx);
+            await sleep(160);
+            const releaseSecond = await acquireRouteMutex(secondIdx, stationIdx, houseIdx);
+
+            try {
+              const rAller = state.routes[routeIdx];
+              const rRetour = state.routes[retourIdx];
+              const p1 = findFirstFreeSeatIndex(rAller);
+              const p2 = findFirstFreeSeatIndex(rRetour);
+
+              if (p1 === -1 || p2 === -1) {
+                const blockedName = p1 === -1 ? rAller.name : rRetour.name;
+                setNarrative(
+                  'Aller-Retour impossible (40/40)',
+                  `La ligne « ${blockedName} » est complète (40/40). Aucun billet n'a été validé pour ${traveler} (atomicité garantie).`,
+                  'warning'
+                );
+                pushLog(
+                  'alert',
+                  `${station.short} • ${house.name}`,
+                  `ALLER-RETOUR REFUSÉ pour ${traveler} : ${blockedName} complète (40/40)`
+                );
+                return { ok: false };
+              }
+
+              setCounterState(stationIdx, houseIdx, true, traveler, `Validation Aller P.${p1 + 1} & Retour P.${p2 + 1}`);
+              await sleep(260);
+
+              const tAller = createTicketRecord({
+                traveler,
+                routeIdx,
+                seatIdx: p1,
+                stationIdx,
+                houseIdx,
+                isRoundTrip: true,
+                legLabel: 'Aller (A/R)',
+                collided: false
+              });
+
+              const tRetour = createTicketRecord({
+                traveler,
+                routeIdx: retourIdx,
+                seatIdx: p2,
+                stationIdx,
+                houseIdx,
+                isRoundTrip: true,
+                legLabel: 'Retour (A/R)',
+                collided: false
+              });
+
+              pushLog(
+                'ar',
+                `${station.short} • ${house.name}`,
+                `ALLER-RETOUR (verrou L${firstIdx + 1}→L${secondIdx + 1}) ${traveler} : ${tAller.id} (${rAller.name} P.${p1 + 1}) + ${tRetour.id} (${rRetour.name} P.${p2 + 1})`
+              );
+              setNarrative(
+                'Aller-Retour confirmé sans interblocage',
+                `${traveler} a réservé ${rAller.name} (Place ${p1 + 1}) et ${rRetour.name} (Place ${p2 + 1}) via l'ordre global L${firstIdx + 1} → L${secondIdx + 1}.`,
+                'success'
+              );
+              return { ok: true, tickets: [tAller, tRetour] };
+            } finally {
+              releaseSecond();
+              releaseFirst();
+              setCounterState(stationIdx, houseIdx, false);
+              renderAll();
+            }
+          }
+        } else {
+          const route = state.routes[routeIdx];
+          const readSeat = preScannedSeat !== null ? preScannedSeat : findFirstFreeSeatIndex(route);
+          const readRetourSeat = isRoundTrip
+            ? (preScannedRetourSeat !== null ? preScannedRetourSeat : findFirstFreeSeatIndex(state.routes[retourIdx]))
+            : null;
+
+          if (readSeat === -1 || (isRoundTrip && readRetourSeat === -1)) {
+            setCounterState(stationIdx, houseIdx, false);
+            setNarrative(
+              'Rame complète (40/40)',
+              `Aucune place libre détectée lors de la lecture pour ${traveler}.`,
+              'warning'
+            );
+            renderAll();
+            return { ok: false };
+          }
+
+          setCounterState(stationIdx, houseIdx, true, traveler, `Lecture non protégée : Place ${readSeat + 1}`);
+          await sleep(260 + houseIdx * 75);
+
+          const existingOnAller = route.seats[readSeat].tickets;
+          const collidedAller = existingOnAller.length > 0;
+          const previousNameAller = collidedAller ? existingOnAller[existingOnAller.length - 1].traveler : null;
+
+          const tAller = createTicketRecord({
+            traveler,
+            routeIdx,
+            seatIdx: readSeat,
+            stationIdx,
+            houseIdx,
+            isRoundTrip,
+            legLabel: isRoundTrip ? 'Aller (A/R)' : 'Aller simple',
+            collided: collidedAller
+          });
+
+          if (collidedAller) {
+            for (const oldT of existingOnAller) {
+              oldT.collided = true;
+            }
+            pushLog(
+              'alert',
+              'ALERTE DOUBLON',
+              `${station.short} • ${house.name} : ${traveler} (${tAller.id}) a ÉCRASÉ ${previousNameAller} sur la Place ${readSeat + 1} (${route.name}) !`
+            );
+          } else {
+            pushLog(
+              'res',
+              `${station.short} • ${house.name}`,
+              `[Sans Verrou] Billet ${tAller.id} — ${traveler} → ${route.name} (Place ${readSeat + 1})`
+            );
+          }
+
+          if (isRoundTrip) {
+            const rRetour = state.routes[retourIdx];
+            const existingOnRetour = rRetour.seats[readRetourSeat].tickets;
+            const collidedRetour = existingOnRetour.length > 0;
+            const prevRetour = collidedRetour ? existingOnRetour[existingOnRetour.length - 1].traveler : null;
+
+            const tRetour = createTicketRecord({
+              traveler,
+              routeIdx: retourIdx,
+              seatIdx: readRetourSeat,
+              stationIdx,
+              houseIdx,
+              isRoundTrip: true,
+              legLabel: 'Retour (A/R)',
+              collided: collidedRetour
+            });
+
+            if (collidedRetour) {
+              for (const oldT of existingOnRetour) oldT.collided = true;
+              pushLog(
+                'alert',
+                'ALERTE DOUBLON',
+                `${station.short} • ${house.name} : ${traveler} (${tRetour.id}) a ÉCRASÉ ${prevRetour} sur la Place ${readRetourSeat + 1} (${rRetour.name}) !`
+              );
+            } else {
+              pushLog(
+                'ar',
+                `${station.short} • ${house.name}`,
+                `[Sans Verrou] Billet ${tRetour.id} — ${traveler} → ${rRetour.name} (Place ${readRetourSeat + 1})`
+              );
+            }
+          }
+
+          setCounterState(stationIdx, houseIdx, false);
+          renderAll();
+          return { ok: true, collided: collidedAller };
+        }
+      }
+
+      async function handleIssueSingle() {
+        const rawName = el.travelerInput.value.trim();
+        const traveler = rawName || TRAVELER_NAMES[state.nameCursor];
+        const routeIdx = Number(el.routeAllerSelect.value);
+        const isRoundTrip = el.roundtripCheckbox.checked;
+        const retourIdx = isRoundTrip ? Number(el.routeRetourSelect.value) : null;
+
+        if (isRoundTrip && routeIdx === retourIdx) {
+          setNarrative('Ligne invalide', 'Veuillez choisir une ligne retour distincte de la ligne aller.', 'warning');
+          return;
+        }
+
+        const stationIdx = state.activeStation;
+        const houseIdx = pickAvailableCounter(stationIdx);
+
+        advanceTravelerName();
+        await executeSingleCounterBooking({ traveler, routeIdx, retourIdx, stationIdx, houseIdx });
+      }
+
+      async function handleTestFourSimultaneous() {
+        const routeIdx = Number(el.routeAllerSelect.value);
+        const isRoundTrip = el.roundtripCheckbox.checked;
+        const retourIdx = isRoundTrip ? Number(el.routeRetourSelect.value) : null;
+        const stationIdx = state.activeStation;
+
+        if (isRoundTrip && routeIdx === retourIdx) {
+          setNarrative('Ligne invalide', 'Veuillez choisir une ligne retour distincte de la ligne aller.', 'warning');
+          return;
+        }
+
+        const route = state.routes[routeIdx];
+        if (findFirstFreeSeatIndex(route) === -1) {
+          setNarrative('Ventes arrêtées (40/40)', `La rame « ${route.name} » est déjà complète (40/40).`, 'warning');
+          return;
+        }
+
+        if (!state.verrouMode) {
+          const sharedSeatAller = findFirstFreeSeatIndex(route);
+          const sharedSeatRetour = isRoundTrip ? findFirstFreeSeatIndex(state.routes[retourIdx]) : null;
+
+          if (isRoundTrip && sharedSeatRetour === -1) {
+            setNarrative('Ligne Retour complète', `La rame « ${state.routes[retourIdx].name} » est complète (40/40).`, 'warning');
+            return;
+          }
+
+          setNarrative(
+            'Condition de course déclenchée (Partie 1 — Sans Verrou)',
+            `Les 4 guichets lisent simultanément Place ${sharedSeatAller + 1} comme « libre » avant d'écrire : Hanya, Maria, Malak et Rahma vont se chevaucher !`,
+            'warning'
+          );
+
+          await Promise.all(
+            SIMULTANEOUS_FOUR.map((name, idx) =>
+              executeSingleCounterBooking({
+                traveler: name,
+                routeIdx,
+                retourIdx,
+                stationIdx,
+                houseIdx: idx,
+                preScannedSeat: sharedSeatAller,
+                preScannedRetourSeat: sharedSeatRetour
+              })
+            )
+          );
+
+          setNarrative(
+            'Collision confirmée : 3 doublons créés !',
+            `Sans mutex, les 4 guichets ont écrit sur la même Place ${sharedSeatAller + 1} : 4 billets facturés pour 1 seule place physique occupée.`,
+            'warning'
+          );
+        } else {
+          setNarrative(
+            '4 guichets simultanés avec Sortilège Verrou',
+            `Hanya, Maria, Malak et Rahma arrivent en même temps aux 4 guichets de ${STATIONS[stationIdx].short}. Le verrou sérialise leurs écritures proprement.`,
+            'info'
+          );
+
+          const results = await Promise.all(
+            SIMULTANEOUS_FOUR.map((name, idx) =>
+              executeSingleCounterBooking({
+                traveler: name,
+                routeIdx,
+                retourIdx,
+                stationIdx,
+                houseIdx: idx
+              })
+            )
+          );
+
+          const okCount = results.filter((r) => r.ok).length;
+          if (okCount === 4) {
+            setNarrative(
+              'Concurrence maîtrisée (0 doublon)',
+              `Les 4 voyageuses (Hanya, Maria, Malak, Rahma) ont chacune reçu une place distincte sur « ${route.name} » grâce au verrou mutex.`,
+              'success'
+            );
+          } else {
+            setNarrative(
+              'Rame atteinte à 40/40 durant la rafale',
+              `${okCount} voyageuse(s) placée(s), les autres demandes ont été bloquées proprement une fois la capacité 40/40 atteinte.`,
+              'warning'
+            );
+          }
+        }
+      }
+
+      async function handleFillActiveTrain() {
+        const routeIdx = state.selectedRoute;
+        const route = state.routes[routeIdx];
+        const stationIdx = state.activeStation;
+
+        const emptySeats = [];
+        for (let i = 0; i < NB_SEATS; i++) {
+          if (route.seats[i].tickets.length === 0) emptySeats.push(i);
+        }
+
+        if (emptySeats.length === 0) {
+          setNarrative('Rame déjà complète', `La rame « ${route.name} » est déjà à 40/40.`, 'warning');
+          return;
+        }
+
+        el.btnFillTrain.disabled = true;
+        const release = state.verrouMode ? await acquireRouteMutex(routeIdx, stationIdx, 0) : null;
+
+        try {
+          setNarrative(
+            'Remplissage rapide de la rame…',
+            `Attribution de ${emptySeats.length} place(s) restante(s) sur « ${route.name} » jusqu'à 40/40.`,
+            'info'
+          );
+
+          HOUSES.forEach((_, hIdx) => {
+            setCounterState(stationIdx, hIdx, true, 'Rafale', 'Remplissage 40/40…');
+          });
+          await sleep(280);
+
+          let added = 0;
+          for (const seatIdx of emptySeats) {
+            const traveler = TRAVELER_NAMES[(state.nameCursor + added) % TRAVELER_NAMES.length];
+            const houseIdx = added % 4;
+            createTicketRecord({
+              traveler,
+              routeIdx,
+              seatIdx,
+              stationIdx,
+              houseIdx,
+              isRoundTrip: false,
+              legLabel: 'Aller simple',
+              collided: false
+            });
+            added++;
+          }
+
+          state.nameCursor = (state.nameCursor + added) % TRAVELER_NAMES.length;
+          el.travelerInput.value = TRAVELER_NAMES[state.nameCursor];
+          el.rotationIndicator.textContent = `Prochain voyageur : ${state.nameCursor + 1}/${TRAVELER_NAMES.length}`;
+
+          pushLog(
+            'res',
+            STATIONS[stationIdx].short,
+            `Remplissage complet de ${route.name} (Dép. ${route.departure}) : +${added} billet(s) → 40/40 COMPLET, ventes arrêtées.`
+          );
+
+          setNarrative(
+            'COMPLET (40/40) — Ventes arrêtées',
+            `La rame « ${route.name} » (Départ n°${route.departure}) est désormais complète (40/40). Vous pouvez faire partir le Hogwarts Express.`,
+            'warning'
+          );
+        } finally {
+          HOUSES.forEach((_, hIdx) => setCounterState(stationIdx, hIdx, false));
+          if (release) release();
+          renderAll();
+        }
+      }
+
+      function handleCancelTicket(ticketId) {
+        const ticket = state.tickets.find((t) => t.id === ticketId);
+        if (!ticket || ticket.departed) return;
+
+        const route = state.routes[ticket.routeIdx];
+        if (ticket.departure !== route.departure) return;
+
+        const seat = route.seats[ticket.seatIdx];
+        const idxInSeat = seat.tickets.findIndex((t) => t.id === ticketId);
+        if (idxInSeat !== -1) {
+          seat.tickets.splice(idxInSeat, 1);
+        }
+
+        const stillCollided = seat.tickets.length > 1;
+        for (const rem of seat.tickets) {
+          rem.collided = stillCollided;
+        }
+
+        const listIdx = state.tickets.findIndex((t) => t.id === ticketId);
+        if (listIdx !== -1) {
+          state.tickets.splice(listIdx, 1);
+        }
+
+        pushLog(
+          'cancel',
+          ticket.stationName,
+          `ANNULATION ${ticket.id} (${ticket.traveler}) — Place ${ticket.seatIdx + 1} libérée sur ${ticket.routeName} (Dép. ${ticket.departure})`
+        );
+
+        setNarrative(
+          'Billet annulé',
+          `Le billet ${ticket.id} (${ticket.traveler}) a été annulé. La Place ${ticket.seatIdx + 1} sur « ${ticket.routeName} » est ${seat.tickets.length === 0 ? 'de nouveau libre' : 'toujours occupée par un autre billet en doublon'}.`,
+          'info'
+        );
+
+        renderAll();
+      }
+
+      function handleDepartTrain() {
+        const route = state.routes[state.selectedRoute];
+        const occupied = getRouteOccupiedCount(route);
+        if (occupied < NB_SEATS) return;
+
+        const currentDep = route.departure;
+        const collisions = getRouteCollisionCount(route);
+
+        for (const seat of route.seats) {
+          for (const t of seat.tickets) {
+            t.departed = true;
+          }
+          seat.tickets = [];
+        }
+
+        route.departure += 1;
+
+        pushLog(
+          'depart',
+          'DÉPART HOGWARTS EXPRESS',
+          `${route.name} (Départ n°${currentDep}) a quitté le quai avec ${occupied}/40 places occupées${collisions > 0 ? ` et ${collisions} doublon(s)` : ''}. Ouverture du Départ n°${route.departure} !`
+        );
+
+        setNarrative(
+          `Départ n°${currentDep} parti !`,
+          `Le Hogwarts Express sur « ${route.name} » est parti ! Une nouvelle rame vide (Départ n°${route.departure}) est prête à accueillir 40 voyageurs.`,
+          'success'
+        );
+
+        renderAll();
+      }
+
+      function buildCssBarcode(seedString) {
+        el.bpBarcode.innerHTML = '';
+        let hash = 2166136261;
+        for (let i = 0; i < seedString.length; i++) {
+          hash ^= seedString.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const barCount = 46;
+        for (let i = 0; i < barCount; i++) {
+          hash = (hash * 1664525 + 1013904223) >>> 0;
+          const bar = document.createElement('span');
+          bar.className = 'bar-line';
+          const widthPx = (hash % 4) + 1;
+          bar.style.width = `${widthPx}px`;
+          el.bpBarcode.appendChild(bar);
+        }
+      }
+
+      function openBoardingPass(ticketId) {
+        const t = state.tickets.find((item) => item.id === ticketId);
+        if (!t) return;
+
+        el.bpCode.textContent = t.id;
+        el.bpTraveler.textContent = t.traveler;
+        el.bpSeat.textContent = `Place ${String(t.seatIdx + 1).padStart(2, '0')} / 40`;
+        el.bpRoute.textContent = t.routeName;
+        el.bpDeparture.textContent = `Départ n°${t.departure}${t.departed ? ' (Train parti)' : ''}`;
+        el.bpCounter.textContent = `${t.stationName} • ${t.houseName}`;
+        el.bpMeta.textContent = `${t.legLabel} • ${t.timestamp}`;
+        el.bpWarning.hidden = !t.collided;
+
+        const cleanCode = `*${t.id.replace('-', '')}-P${String(t.seatIdx + 1).padStart(2, '0')}-D${t.departure}*`;
+        el.bpBarcodeCaption.textContent = cleanCode;
+        buildCssBarcode(`${t.id}-${t.traveler}-${t.routeIdx}-${t.seatIdx}`);
+
+        el.dialog.showModal();
+      }
+
+      function renderConsistencyBadge() {
+        let activeTickets = 0;
+        let totalDoublons = 0;
+        for (const r of state.routes) {
+          const occ = getRouteOccupiedCount(r);
+          const tkts = getRouteTicketsCount(r);
+          activeTickets += tkts;
+          totalDoublons += Math.max(0, tkts - occ);
+        }
+
+        const billetLabel = activeTickets <= 1 ? 'billet actif' : 'billets actifs';
+        if (totalDoublons === 0) {
+          el.consistencyBadge.classList.remove('has-alert');
+          el.consistencyText.textContent = `${activeTickets} ${billetLabel} • 0 doublon`;
+        } else {
+          el.consistencyBadge.classList.add('has-alert');
+          const dubLabel = totalDoublons <= 1 ? 'doublon détecté' : 'doublons détectés';
+          el.consistencyText.textContent = `${activeTickets} ${billetLabel} • ${totalDoublons} ${dubLabel}`;
+        }
+      }
+
+      function renderRoutes() {
+        el.routesGrid.innerHTML = '';
+        state.routes.forEach((route, idx) => {
+          const occupied = getRouteOccupiedCount(route);
+          const isFull = occupied >= NB_SEATS;
+          const isSelected = idx === state.selectedRoute;
+          const pct = Math.round((occupied / NB_SEATS) * 100);
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `route-card${isSelected ? ' is-selected' : ''}${isFull ? ' is-full' : ''}`;
+          card.setAttribute('aria-pressed', String(isSelected));
+          card.innerHTML = `
+            <div class="route-top">
+              <span>Ligne ${idx + 1}</span>
+              <span class="route-dep-pill">Dép. ${route.departure}</span>
+            </div>
+            <div class="route-name">${escapeHtml(route.name)}</div>
+            <div class="route-progress-track" aria-hidden="true">
+              <div class="route-progress-fill" style="width: ${pct}%"></div>
+            </div>
+            <div class="route-bottom">
+              <span class="route-fill-text">${occupied}/${NB_SEATS}${isFull ? ' COMPLET' : ''}</span>
+              <span class="route-lock-mini">${route.lockedBy ? 'Verrouillée' : isFull ? 'Ventes arrêtées' : 'Disponible'}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            selectRoute(idx);
+          });
+          el.routesGrid.appendChild(card);
+        });
+      }
+
+      function renderCounters() {
+        const stationIdx = state.activeStation;
+        const stationCounters = state.counters[stationIdx];
+        el.activeStationDesc.textContent = `Agence active : ${STATIONS[stationIdx].full}`;
+        el.countersGrid.innerHTML = '';
+
+        HOUSES.forEach((house, hIdx) => {
+          const c = stationCounters[hIdx];
+          const card = document.createElement('article');
+          card.className = `counter-card${c.busy ? ' is-working' : ''}`;
+          card.dataset.house = house.key;
+          card.innerHTML = `
+            <div class="counter-header">
+              <span class="counter-house">${house.name}</span>
+              <span class="counter-state-pill">${c.busy ? 'Occupé' : 'Libre'}</span>
+            </div>
+            <div class="counter-trait">${house.subtitle}</div>
+            <div class="counter-task">${escapeHtml(c.task)}</div>
+          `;
+          el.countersGrid.appendChild(card);
+        });
+      }
+
+      function syncRouteSelectors() {
+        const allerVal = state.selectedRoute;
+        el.routeAllerSelect.innerHTML = '';
+        ROUTE_NAMES.forEach((name, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = `Ligne ${idx + 1} : ${name} (${getRouteOccupiedCount(state.routes[idx])}/40)`;
+          if (idx === allerVal) opt.selected = true;
+          el.routeAllerSelect.appendChild(opt);
+        });
+
+        const currentRetour = Number(el.routeRetourSelect.value);
+        const validRetour = !Number.isNaN(currentRetour) && currentRetour !== allerVal && currentRetour >= 0 && currentRetour < ROUTE_NAMES.length
+          ? currentRetour
+          : (allerVal + 1) % ROUTE_NAMES.length;
+
+        el.routeRetourSelect.innerHTML = '';
+        ROUTE_NAMES.forEach((name, idx) => {
+          if (idx === allerVal) return;
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = `Ligne ${idx + 1} : ${name} (${getRouteOccupiedCount(state.routes[idx])}/40)`;
+          if (idx === validRetour) opt.selected = true;
+          el.routeRetourSelect.appendChild(opt);
+        });
+
+        const minL = Math.min(allerVal, validRetour) + 1;
+        const maxL = Math.max(allerVal, validRetour) + 1;
+        el.lockOrderChip.textContent = `Ordre de verrouillage anti-deadlock : Ligne ${minL} → Ligne ${maxL} (min → max)`;
+      }
+
+      function updatePurchaseButtonsState() {
+        const allerRoute = state.routes[state.selectedRoute];
+        const allerFull = getRouteOccupiedCount(allerRoute) >= NB_SEATS;
+        const isAR = el.roundtripCheckbox.checked;
+        const retourIdx = Number(el.routeRetourSelect.value);
+        const retourFull = isAR && state.routes[retourIdx] && getRouteOccupiedCount(state.routes[retourIdx]) >= NB_SEATS;
+
+        el.btnIssueOne.disabled = allerFull || retourFull;
+        el.btnTestFour.disabled = allerFull || retourFull;
+        el.btnFillTrain.disabled = allerFull;
+      }
+
+      function renderTrain() {
+        const route = state.routes[state.selectedRoute];
+        const occupied = getRouteOccupiedCount(route);
+        const ticketCount = getRouteTicketsCount(route);
+        const collisions = getRouteCollisionCount(route);
+        const isFull = occupied >= NB_SEATS;
+
+        el.trainHeading.textContent = `Rame sélectionnée : ${route.name}`;
+        el.trainSub.textContent = `Départ n°${route.departure} • 40 compartiments numérotés`;
+
+        el.metricOccupied.textContent = `${occupied} / ${NB_SEATS}`;
+        el.metricTickets.textContent = String(ticketCount);
+        el.metricCollisions.textContent = String(collisions);
+        el.metricCollisionChip.classList.toggle('is-collision', collisions > 0);
+
+        el.trainLockBadge.className = 'lock-badge';
+        if (isFull) {
+          el.trainLockBadge.classList.add('is-full');
+          el.trainLockBadge.textContent = 'COMPLET (40/40) — Ventes arrêtées';
+        } else if (route.lockedBy) {
+          el.trainLockBadge.classList.add('is-locked');
+          el.trainLockBadge.textContent = `Verrouillé par ${route.lockedBy.label}`;
+        } else if (!state.verrouMode) {
+          el.trainLockBadge.classList.add('is-unprotected');
+          el.trainLockBadge.textContent = 'Sans verrou (accès concurrent non protégé)';
+        } else {
+          el.trainLockBadge.textContent = 'Rame libre (sortilège prêt)';
+        }
+
+        el.seatsGrid.innerHTML = '';
+        route.seats.forEach((seat, idx) => {
+          const count = seat.tickets.length;
+          const isOccupied = count > 0;
+          const isCollision = count > 1;
+          const latest = isOccupied ? seat.tickets[count - 1] : null;
+
+          const cell = document.createElement('div');
+          cell.className = `seat-cell${isOccupied ? ' is-occupied' : ''}${isCollision ? ' is-collision' : ''}`;
+          cell.setAttribute('role', 'listitem');
+          if (isCollision) {
+            const names = seat.tickets.map((t) => `${t.traveler} (${t.id})`).join(', ');
+            cell.title = `Collision sur Place ${idx + 1} : ${names}`;
+          } else if (isOccupied) {
+            cell.title = `Place ${idx + 1} : ${latest.traveler} (${latest.id})`;
+          }
+
+          cell.innerHTML = `
+            <div class="seat-top">
+              <span>Place ${idx + 1}</span>
+              ${isCollision ? `<span class="seat-dub-badge">DOUBLON ×${count}</span>` : ''}
+            </div>
+            <div class="seat-occupant">${isOccupied ? escapeHtml(latest.traveler) : 'Libre'}</div>
+          `;
+          el.seatsGrid.appendChild(cell);
+        });
+
+        el.btnDepart.hidden = !isFull;
+        if (isFull) {
+          el.btnDepart.textContent = 'Faire partir le Hogwarts Express (Nouveau départ)';
+        }
+      }
+
+      function renderTickets() {
+        const total = state.tickets.length;
+        el.ticketsCountLabel.textContent = `${total} billet${total > 1 ? 's' : ''} enregistré${total > 1 ? 's' : ''}`;
+
+        if (total === 0) {
+          el.ticketsList.innerHTML = '<div class="empty-state">Aucun billet émis pour le moment. Utilisez le panneau ci-dessus pour réserver une place à bord du Hogwarts Express.</div>';
+          return;
+        }
+
+        el.ticketsList.innerHTML = '';
+        for (const t of state.tickets) {
+          const card = document.createElement('article');
+          card.className = `ticket-card${t.collided ? ' is-collision' : ''}${t.departed ? ' is-departed' : ''}`;
+
+          card.innerHTML = `
+            <div class="ticket-info">
+              <div class="ticket-headline">
+                <span class="ticket-code-pill">${escapeHtml(t.id)}</span>
+                <span>${escapeHtml(t.traveler)}</span>
+                ${t.isRoundTrip ? `<span class="ticket-tag tag-ar">${escapeHtml(t.legLabel)}</span>` : ''}
+                ${t.collided ? '<span class="ticket-tag tag-dub">DOUBLON</span>' : ''}
+                ${t.departed ? '<span class="ticket-tag tag-departed">Train parti</span>' : ''}
+              </div>
+              <div class="ticket-meta">
+                ${escapeHtml(t.routeName)} • <strong>Place ${t.seatIdx + 1}</strong> • Dép. ${t.departure} • ${escapeHtml(t.stationName)} (${escapeHtml(t.houseName)})
+              </div>
+            </div>
+            <div class="ticket-actions">
+              <button type="button" class="btn-sm btn-view" data-action="view" data-id="${escapeHtml(t.id)}" aria-label="Voir le billet ${escapeHtml(t.id)} de ${escapeHtml(t.traveler)}">
+                Voir billet
+              </button>
+              <button type="button" class="btn-sm btn-cancel" data-action="cancel" data-id="${escapeHtml(t.id)}" ${t.departed ? 'disabled' : ''} aria-label="Annuler le billet ${escapeHtml(t.id)} de ${escapeHtml(t.traveler)}">
+                Annuler
+              </button>
+            </div>
+          `;
+          el.ticketsList.appendChild(card);
+        }
+      }
+
+      function renderJournal() {
+        const f = state.journalFilter;
+        const filtered = state.logs.filter((entry) => {
+          if (f === 'all') return true;
+          if (f === 'res') return entry.type === 'res' || entry.type === 'ar';
+          if (f === 'alert') return entry.type === 'alert' || entry.type === 'cancel';
+          if (f === 'depart') return entry.type === 'depart';
+          return true;
+        });
+
+        el.journalConsole.innerHTML = '';
+        if (filtered.length === 0) {
+          el.journalConsole.innerHTML = '<div class="log-line">Aucune trace pour ce filtre dans journal.log.</div>';
+          return;
+        }
+
+        for (const entry of filtered) {
+          const line = document.createElement('div');
+          line.className = `log-line type-${entry.type}`;
+          line.innerHTML = `<span class="log-time">[${escapeHtml(entry.time)}]</span><strong>[${escapeHtml(entry.source)}]</strong> ${escapeHtml(entry.detail)}`;
+          el.journalConsole.appendChild(line);
+        }
+      }
+
+      function renderAll() {
+        renderConsistencyBadge();
+        renderRoutes();
+        renderCounters();
+        syncRouteSelectors();
+        renderTrain();
+        updatePurchaseButtonsState();
+        renderTickets();
+        renderJournal();
+      }
+
+      function selectStation(stationIdx, moveFocus = false) {
+        state.activeStation = stationIdx;
+        el.stationTabs.forEach((tab, idx) => {
+          const selected = idx === stationIdx;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected) {
+            el.stationPanel.setAttribute('aria-labelledby', tab.id);
+            if (moveFocus) tab.focus();
+          }
+        });
+        renderCounters();
+      }
+
+      function selectRoute(routeIdx) {
+        state.selectedRoute = routeIdx;
+        renderRoutes();
+        syncRouteSelectors();
+        renderTrain();
+        updatePurchaseButtonsState();
+      }
+
+      el.modeSwitch.addEventListener('click', () => {
+        state.verrouMode = !state.verrouMode;
+        el.modeSwitch.setAttribute('aria-checked', String(state.verrouMode));
+        if (state.verrouMode) {
+          el.modeSwitchText.textContent = 'Sortilège Verrou (Partie 2)';
+          setNarrative(
+            'Sortilège Verrou activé (Partie 2)',
+            'Chaque rame est protégée par son mutex dédié. Les requêtes concurrentes s\'exécutent sans aucune surréservation.',
+            'success'
+          );
+          pushLog('sys', 'SYSTÈME', 'Activation du mode : Sortilège Verrou (Partie 2) — Mutex actif par rame.');
+        } else {
+          el.modeSwitchText.textContent = 'Sans Verrou (Partie 1)';
+          setNarrative(
+            'Attention : Mode Sans Verrou (Partie 1)',
+            'Les verrous sont désactivés ! Cliquez sur « Tester 4 voyageurs en même temps » pour observer la condition de course et les doublons.',
+            'warning'
+          );
+          pushLog('alert', 'SYSTÈME', 'Bascule vers : Sans Verrou (Partie 1) — Conditions de course actives !');
+        }
+        renderTrain();
+      });
+
+      el.stationTabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => selectStation(idx, false));
+        tab.addEventListener('keydown', (e) => {
+          let nextIdx = null;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % el.stationTabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + el.stationTabs.length) % el.stationTabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = el.stationTabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            selectStation(nextIdx, true);
+          }
+        });
+      });
+
+      el.routeAllerSelect.addEventListener('change', (e) => {
+        selectRoute(Number(e.target.value));
+      });
+
+      el.routeRetourSelect.addEventListener('change', () => {
+        syncRouteSelectors();
+        updatePurchaseButtonsState();
+      });
+
+      el.roundtripCheckbox.addEventListener('change', () => {
+        el.roundtripBox.hidden = !el.roundtripCheckbox.checked;
+        syncRouteSelectors();
+        updatePurchaseButtonsState();
+      });
+
+      el.btnIssueOne.addEventListener('click', handleIssueSingle);
+      el.btnTestFour.addEventListener('click', handleTestFourSimultaneous);
+      el.btnFillTrain.addEventListener('click', handleFillActiveTrain);
+      el.btnDepart.addEventListener('click', handleDepartTrain);
+
+      el.ticketsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+        if (action === 'view') openBoardingPass(id);
+        else if (action === 'cancel') handleCancelTicket(id);
+      });
+
+      el.filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.journalFilter = pill.dataset.filter;
+          el.filterPills.forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
+          renderJournal();
+        });
+      });
+
+      el.bpCloseBtn.addEventListener('click', () => el.dialog.close());
+      el.bpPrintBtn.addEventListener('click', () => window.print());
+      el.dialog.addEventListener('click', (e) => {
+        if (e.target === el.dialog) {
+          el.dialog.close();
+        }
+      });
+
+      pushLog('sys', 'SYSTÈME', 'Initialisation de la billetterie Hogwarts Express (3 gares × 4 guichets, 5 lignes × 40 places).');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

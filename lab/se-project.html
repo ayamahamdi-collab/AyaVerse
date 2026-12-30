@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Réservation de Billets — Démonstration Complète</title>
+  <style>
+    :root {
+      --bg: #0B0E1A;
+      --card: #14192E;
+      --panel: #1C2340;
+      --border: rgba(139, 92, 246, 0.3);
+      --purple: #8B5CF6;
+      --pink: #EC4899;
+      --cyan: #06B6D4;
+      --green: #10B981;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      background: linear-gradient(90deg, #F8FAFC, #F472B6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: #0B0E1A;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active-safe {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6EE7B7;
+    }
+
+    .mode-btn.active-unsafe {
+      background: rgba(236, 72, 153, 0.28);
+      color: #F472B6;
+    }
+
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6EE7B7;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-ok.danger {
+      background: rgba(236, 72, 153, 0.22);
+      border-color: var(--pink);
+      color: #F472B6;
+    }
+
+    /* 1. Agences */
+    .agency-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .agency-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--muted);
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .agency-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.25));
+      border-color: var(--pink);
+      color: white;
+    }
+
+    /* Vue rapide des 5 bus */
+    .fleet-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .fleet-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .fleet-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: left;
+    }
+
+    .fleet-pill.selected {
+      border-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    .fleet-pill.full {
+      border-color: var(--pink);
+    }
+
+    .fleet-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fleet-count {
+      font-size: 0.78rem;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .fleet-pill.full .fleet-count {
+      color: #F472B6;
+    }
+
+    /* 2. Formulaire d'achat */
+    .buy-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .buy-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"], select {
+      background: #0B0E1A;
+      border: 1px solid var(--border);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--pink);
+      cursor: pointer;
+    }
+
+    .btn-buy {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border: none;
+      color: white;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 180px;
+      transition: 0.2s;
+    }
+
+    .btn-buy:hover:not(:disabled) { filter: brightness(1.1); }
+
+    .btn-buy:disabled {
+      background: #2A3152;
+      color: #64748B;
+      cursor: not-allowed;
+    }
+
+    .btn-demo {
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid var(--cyan);
+      color: #22D3EE;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-demo:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-fill {
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid var(--purple);
+      color: #C4B5FD;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-fill:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Bannière d'explication */
+    .status-banner {
+      background: rgba(139, 92, 246, 0.16);
+      border-left: 4px solid var(--pink);
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+    }
+
+    .status-banner.full-alert {
+      background: rgba(236, 72, 153, 0.22);
+      border-left-color: #F472B6;
+    }
+
+    .section-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 3. Guichets */
+    .guichets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 800px) {
+      .guichets, .agency-bar { grid-template-columns: 1fr; }
+    }
+
+    .guichet {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .guichet.busy {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.12);
+    }
+
+    .guichet h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .guichet .state {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .guichet.busy .state {
+      background: var(--pink);
+      color: white;
+    }
+
+    .guichet p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 38px;
+    }
+
+    /* 4. Autocar */
+    .bus-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: 0.25s;
+    }
+
+    .bus-card.is-full {
+      border-color: var(--pink);
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.22);
+    }
+
+    .bus-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bus-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bus-lock {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6EE7B7;
+    }
+
+    .bus-lock.locked {
+      background: rgba(236, 72, 153, 0.25);
+      color: #F472B6;
+    }
+
+    .btn-depart {
+      background: linear-gradient(135deg, #06B6D4, #8B5CF6);
+      border: none;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+      transition: 0.2s;
+    }
+
+    .btn-depart:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    .seats {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+
+    .seat {
+      background: var(--panel);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #22D3EE;
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .seat.taken {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border-color: transparent;
+      color: white;
+    }
+
+    .seat.collision {
+      background: #E11D48;
+      border: 2px solid #FFFFFF;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* 5. Tickets + Mini-Journal */
+    .bottom-split {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .bottom-split { grid-template-columns: 1fr; }
+    }
+
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ticket {
+      background: var(--card);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      border-left: 5px solid var(--pink);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #F472B6;
+      font-size: 0.82rem;
+    }
+
+    .ticket-client {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .ticket-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .ticket-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+
+    .btn-ticket-sm {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      background: rgba(6, 182, 212, 0.14);
+      color: #22D3EE;
+    }
+
+    .btn-ticket-sm.cancel {
+      border-color: rgba(236, 72, 153, 0.45);
+      background: rgba(236, 72, 153, 0.14);
+      color: #F472B6;
+    }
+
+    .btn-ticket-sm:hover {
+      filter: brightness(1.15);
+    }
+
+    /* Mini-journal */
+    .log-box {
+      background: #080B14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      height: 360px;
+      overflow-y: auto;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-entry {
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .log-tag { color: #A78BFA; font-weight: 700; }
+    .log-ok { color: #6EE7B7; }
+    .log-warn { color: #F472B6; }
+
+    /* Modal Carte d'Embarquement */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .boarding-pass {
+      background: linear-gradient(145deg, #171D36, #0F1326);
+      border: 2px solid var(--pink);
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(236, 72, 153, 0.35);
+    }
+
+    .bp-header {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      font-weight: 700;
+    }
+
+    .bp-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bp-route {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #F8FAFC;
+    }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .bp-field span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .bp-field strong {
+      font-size: 0.98rem;
+      color: #22D3EE;
+    }
+
+    .barcode {
+      height: 44px;
+      background: repeating-linear-gradient(
+        90deg,
+        #F8FAFC 0px, #F8FAFC 3px,
+        transparent 3px, transparent 6px,
+        #F8FAFC 6px, #F8FAFC 7px,
+        transparent 7px, transparent 11px
+      );
+      opacity: 0.85;
+      border-radius: 4px;
+      margin-top: 4px;
+    }
+
+    .bp-footer {
+      padding: 14px 22px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.3);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #boarding-pass-print, #boarding-pass-print * { visibility: visible; }
+      #boarding-pass-print {
+        position: fixed;
+        left: 50%;
+        top: 20px;
+        transform: translateX(-50%);
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Système de Réservation Multi-Agences</h1>
+        <div class="subtitle">Aya Mahamdi • Groupe 2 • Démonstration interactive complète</div>
+      </div>
+
+      <div class="header-right">
+        <div class="mode-switch" title="Comparez le comportement avec et sans verrou (Partie 1 vs Partie 2)">
+          <button class="mode-btn active-safe" id="btn-mode-safe" onclick="setSyncMode(true)">
+            Avec verrou (Partie 2)
+          </button>
+          <button class="mode-btn" id="btn-mode-unsafe" onclick="setSyncMode(false)">
+            Sans verrou (Partie 1)
+          </button>
+        </div>
+
+        <div class="badge-ok" id="global-stats">0 billet actif • 0 doublon</div>
+      </div>
+    </header>
+
+    <!-- 1. Choix de l'agence -->
+    <div class="agency-bar">
+      <button class="agency-btn active" onclick="setAgency(0)">Agence 1 — Alger</button>
+      <button class="agency-btn" onclick="setAgency(1)">Agence 2 — Béjaïa</button>
+      <button class="agency-btn" onclick="setAgency(2)">Agence 3 — Sétif</button>
+    </div>
+
+    <!-- Vue rapide des 5 autocars -->
+    <div class="fleet-bar" id="fleet-bar"></div>
+
+    <!-- 2. Formulaire d'achat -->
+    <div class="buy-box">
+      <div class="field">
+        <label>Nom du voyageur</label>
+        <input type="text" id="client-input" value="Aya" placeholder="Entrez un prénom..." />
+      </div>
+      <div class="field">
+        <label>Trajet aller</label>
+        <select id="route-select" onchange="onRouteChange()">
+          <option value="0">Trajet 1 : Alger → Béjaïa</option>
+          <option value="1">Trajet 2 : Béjaïa → Sétif</option>
+          <option value="2">Trajet 3 : Sétif → Alger</option>
+          <option value="3">Trajet 4 : Alger → Oran</option>
+          <option value="4">Trajet 5 : Oran → Tlemcen</option>
+        </select>
+      </div>
+      <div class="field" id="return-field" style="display: none;">
+        <label>Trajet retour (Aller-Retour)</label>
+        <select id="return-select">
+          <option value="2" selected>Trajet 3 : Sétif → Alger</option>
+          <option value="0">Trajet 1 : Alger → Béjaïa</option>
+          <option value="1">Trajet 2 : Béjaïa → Sétif</option>
+          <option value="3">Trajet 4 : Alger → Oran</option>
+          <option value="4">Trajet 5 : Oran → Tlemcen</option>
+        </select>
+      </div>
+
+      <div class="buy-row" style="width: 100%; justify-content: space-between; align-items: center;">
+        <label class="checkbox-row">
+          <input type="checkbox" id="roundtrip-check" onchange="toggleRoundTrip()" />
+          <span><strong>Billet Aller-Retour</strong> (verrouille 2 bus dans l'ordre croissant — Partie 5)</span>
+        </label>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button class="btn-buy" id="btn-buy" onclick="buyTicket()">Acheter un ticket</button>
+          <button class="btn-demo" id="btn-demo" onclick="testConcurrent()">Tester 4 clients en même temps</button>
+          <button class="btn-fill" id="btn-fill" onclick="fillBusDemo()">Remplir ce bus (40/40)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bannière explicative -->
+    <div class="status-banner" id="message-box">
+      Choisissez une agence, entrez le prénom d'un voyageur et cliquez sur <strong>Acheter un ticket</strong>.
+    </div>
+
+    <!-- 3. Les 4 Guichets -->
+    <div>
+      <div class="section-label" id="guichets-title">Les 4 Guichets de l'Agence 1</div>
+      <div class="guichets" id="guichets-grid"></div>
+    </div>
+
+    <!-- 4. Autocar sélectionné -->
+    <div class="bus-card" id="bus-card">
+      <div class="bus-header">
+        <div>
+          <strong id="bus-title" style="font-size: 1.05rem;">Autocar : Alger → Béjaïa (Départ n°1)</strong>
+          <div class="subtitle" id="bus-free">40 places libres sur 40</div>
+        </div>
+        <div class="bus-actions">
+          <div class="bus-lock" id="bus-lock">Bus libre (prêt)</div>
+          <button class="btn-depart" id="btn-depart" onclick="departBus()" style="display: none;">
+            Faire démarrer le bus (Nouveau départ)
+          </button>
+        </div>
+      </div>
+      <div class="seats" id="seats-grid"></div>
+    </div>
+
+    <!-- 5. Tickets générés + Mini-Journal -->
+    <div class="bottom-split">
+      <div>
+        <div class="section-label">
+          <span>Tickets générés</span>
+          <span class="subtitle" id="tickets-count-label">0 billet</span>
+        </div>
+        <div class="tickets-grid" id="tickets-grid"></div>
+      </div>
+
+      <div>
+        <div class="section-label">
+          <span>Journal en direct (<code>journal.log</code>)</span>
+          <span class="subtitle">Partie 4</span>
+        </div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Carte d'Embarquement -->
+  <div class="modal-backdrop" id="ticket-modal" onclick="closeModal(event)">
+    <div class="boarding-pass" id="boarding-pass-print" onclick="event.stopPropagation()">
+      <div class="bp-header">
+        <span>CARTE D'EMBARQUEMENT</span>
+        <span id="bp-id">#001</span>
+      </div>
+      <div class="bp-body">
+        <div class="bp-route" id="bp-route">Alger → Béjaïa</div>
+        <div class="bp-grid">
+          <div class="bp-field">
+            <span>Voyageur</span>
+            <strong id="bp-client">Aya</strong>
+          </div>
+          <div class="bp-field">
+            <span>Siège attribué</span>
+            <strong id="bp-seat">Place n°01</strong>
+          </div>
+          <div class="bp-field">
+            <span>Agence émettrice</span>
+            <strong id="bp-agency">Agence 1 (Alger)</strong>
+          </div>
+          <div class="bp-field">
+            <span>Guichet & Départ</span>
+            <strong id="bp-guichet">Guichet 1 • Départ n°1</strong>
+          </div>
+        </div>
+        <div class="barcode"></div>
+      </div>
+      <div class="bp-footer no-print">
+        <button class="btn-ticket-sm" onclick="window.print()">Imprimer / PDF</button>
+        <button class="btn-ticket-sm cancel" onclick="closeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AGENCIES = ["Agence 1 (Alger)", "Agence 2 (Béjaïa)", "Agence 3 (Sétif)"];
+    const ROUTES = [
+      "Alger → Béjaïa",
+      "Béjaïa → Sétif",
+      "Sétif → Alger",
+      "Alger → Oran",
+      "Oran → Tlemcen"
+    ];
+    const NAMES = ["Lina", "Karim", "Adam", "Amira", "Yacine", "Meriem", "Aya", "Ines", "Walid", "Sara"];
+
+    let currentAgency = 0;
+    let useLock = true;
+    let ticketNum = 1;
+    let duplicatesCount = 0;
+    let tickets = [];
+
+    const buses = ROUTES.map((name, id) => ({
+      id,
+      name,
+      departureNum: 1,
+      seats: Array(40).fill(null), // null ou { clients: [...], tickets: [...] }
+      lockedBy: null,
+      queue: Promise.resolve()
+    }));
+
+    const guichets = [0, 1, 2].map(() =>
+      [1, 2, 3, 4].map(num => ({
+        num,
+        busy: false,
+        text: "Libre — attend un client"
+      }))
+    );
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function setSyncMode(safe) {
+      useLock = safe;
+      document.getElementById("btn-mode-safe").className = safe ? "mode-btn active-safe" : "mode-btn";
+      document.getElementById("btn-mode-unsafe").className = !safe ? "mode-btn active-unsafe" : "mode-btn";
+
+      if (safe) {
+        setMessage("<strong>Mode sécurisé activé (Partie 2) :</strong> Chaque autocar est protégé par son verrou (<span style='color:#22D3EE;'>mutex_trajet</span>). Zéro surréservation possible.");
+        addLog("SYSTÈME", "Mode synchronisation activé (verrous par autocar actifs).", "ok");
+      } else {
+        setMessage("<strong>Attention — Mode sans verrou (Partie 1) :</strong> Les guichets lisent et écrivent en même temps sans protection. Cliquez sur <strong>Tester 4 clients en même temps</strong> pour observer une surréservation !", true);
+        addLog("SYSTÈME", "ALERTE : Verrous désactivés (simulation Partie 1 sans synchronisation).", "warn");
+      }
+      render();
+    }
+
+    function setAgency(idx) {
+      currentAgency = idx;
+      document.querySelectorAll(".agency-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      render();
+    }
+
+    function selectBusFromFleet(busId) {
+      document.getElementById("route-select").value = String(busId);
+      render();
+    }
+
+    function onRouteChange() {
+      const r1 = parseInt(document.getElementById("route-select").value, 10);
+      const r2El = document.getElementById("return-select");
+      if (parseInt(r2El.value, 10) === r1) {
+        r2El.value = String((r1 + 1) % 5);
+      }
+      render();
+    }
+
+    function toggleRoundTrip() {
+      const checked = document.getElementById("roundtrip-check").checked;
+      document.getElementById("return-field").style.display = checked ? "flex" : "none";
+      render();
+    }
+
+    function setMessage(html, isAlert = false) {
+      const box = document.getElementById("message-box");
+      box.innerHTML = html;
+      box.className = isAlert ? "status-banner full-alert" : "status-banner";
+    }
+
+    function addLog(source, text, type = "normal") {
+      const box = document.getElementById("log-box");
+      const now = new Date().toTimeString().split(" ")[0];
+      const div = document.createElement("div");
+      div.className = "log-entry";
+      const cls = type === "ok" ? "log-ok" : type === "warn" ? "log-warn" : "";
+      div.innerHTML = `<span style="color:#22D3EE;">[${now}]</span> <span class="log-tag">[${source}]</span> <span class="${cls}">${text}</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function isBusFull(bus) {
+      return bus.seats.every(s => s !== null);
+    }
+
+    function lockBus(busId, owner, fn) {
+      const bus = buses[busId];
+      if (!useLock) {
+        // Sans verrou (Partie 1) : exécution directe concurrente
+        return fn(bus);
+      }
+      const task = async () => {
+        bus.lockedBy = owner;
+        render();
+        try {
+          return await fn(bus);
+        } finally {
+          bus.lockedBy = null;
+          render();
+        }
+      };
+      const next = bus.queue.then(task, task);
+      bus.queue = next.catch(() => {});
+      return next;
+    }
+
+    function lockTwoBusesOrdered(id1, id2, owner, fn) {
+      if (id1 === id2) return lockBus(id1, owner, b => fn(b, b));
+      const first = Math.min(id1, id2);
+      const second = Math.max(id1, id2);
+      return lockBus(first, owner, bFirst =>
+        lockBus(second, owner, bSecond => {
+          const b1 = id1 === first ? bFirst : bSecond;
+          const b2 = id2 === first ? bFirst : bSecond;
+          return fn(b1, b2);
+        })
+      );
+    }
+
+    function assignSeat(bus, seatIndex, client, agencyName, guichetNum, labelSuffix = "") {
+      const tk = {
+        id: ticketNum++,
+        client: client + labelSuffix,
+        agency: agencyName,
+        guichet: guichetNum,
+        routeId: bus.id,
+        route: bus.name,
+        departure: bus.departureNum,
+        seat: seatIndex + 1
+      };
+
+      if (bus.seats[seatIndex] !== null) {
+        // Collision détectée (mode sans verrou Partie 1)
+        bus.seats[seatIndex].clients.push(tk.client);
+        bus.seats[seatIndex].collision = true;
+        duplicatesCount++;
+        addLog(`${agencyName} - G${guichetNum}`, `SURRÉSERVATION ! ${tk.client} a écrasé le siège n°${tk.seat} sur ${bus.name} !`, "warn");
+      } else {
+        bus.seats[seatIndex] = {
+          clients: [tk.client],
+          collision: false
+        };
+        addLog(`${agencyName} - G${guichetNum}`, `Ticket #${tk.id} : ${tk.client} → ${bus.name}, Siège n°${tk.seat} (Départ ${bus.departureNum}).`, "ok");
+      }
+
+      tickets.unshift(tk);
+      return tk;
+    }
+
+    async function buyTicket(customClient = null, customGuichetIdx = null) {
+      const agencyIdx = currentAgency;
+      const routeId = parseInt(document.getElementById("route-select").value, 10);
+      const isRoundTrip = document.getElementById("roundtrip-check").checked && customClient === null;
+      const returnId = parseInt(document.getElementById("return-select").value, 10);
+
+      const bus = buses[routeId];
+      if (isBusFull(bus)) {
+        setMessage(`<strong>Réservations arrêtées :</strong> L'autocar <strong>${bus.name}</strong> est plein (40/40 places). Faites-le démarrer avant d'ajouter des voyageurs !`, true);
+        render();
+        return;
+      }
+
+      if (isRoundTrip && isBusFull(buses[returnId])) {
+        setMessage(`<strong>Aller-Retour impossible :</strong> Le bus retour <strong>${buses[returnId].name}</strong> est complet (40/40).`, true);
+        return;
+      }
+
+      const inputEl = document.getElementById("client-input");
+      const client = customClient || inputEl.value.trim() || "Voyageur";
+
+      if (!customClient) {
+        inputEl.value = NAMES[Math.floor(Math.random() * NAMES.length)];
+      }
+
+      const list = guichets[agencyIdx];
+      let g = customGuichetIdx !== null ? list[customGuichetIdx] : list.find(item => !item.busy);
+      if (!g) g = list[0];
+
+      g.busy = true;
+      g.text = isRoundTrip ? `Aller-Retour pour ${client}...` : `Sert ${client}...`;
+      render();
+
+      const ownerName = `${AGENCIES[agencyIdx]} - Guichet ${g.num}`;
+
+      if (isRoundTrip) {
+        const firstIdx = Math.min(routeId, returnId) + 1;
+        const secondIdx = Math.max(routeId, returnId) + 1;
+
+        await lockTwoBusesOrdered(routeId, returnId, ownerName, async (busAller, busRetour) => {
+          const s1 = busAller.seats.findIndex(s => s === null);
+          const s2 = busRetour.seats.findIndex(s => s === null);
+
+          if (s1 === -1 || s2 === -1) {
+            setMessage(`<strong>Aller-Retour refusé :</strong> Un des deux autocars vient d'être rempli.`, true);
+            return;
+          }
+
+          setMessage(`<strong>Aller-Retour sécurisé (Partie 5) :</strong> Le <strong>Guichet ${g.num}</strong> verrouille d'abord le <strong>Trajet ${firstIdx}</strong> puis le <strong>Trajet ${secondIdx}</strong> (ordre croissant) pour <strong>${client}</strong>.`);
+          await sleep(750);
+
+          const tk1 = assignSeat(busAller, s1, client, AGENCIES[agencyIdx], g.num, " (Aller)");
+          const tk2 = assignSeat(busRetour, s2, client, AGENCIES[agencyIdx], g.num, " (Retour)");
+
+          setMessage(`<strong>Aller-Retour confirmé pour ${client} !</strong> Tickets #${tk1.id} (Siège ${tk1.seat} sur ${busAller.name}) et #${tk2.id} (Siège ${tk2.seat} sur ${busRetour.name}).`);
+        });
+      } else {
+        await lockBus(routeId, ownerName, async lockedBus => {
+          const seatIndex = lockedBus.seats.findIndex(s => s === null);
+          if (seatIndex === -1) {
+            setMessage(`<strong>Réservation refusée pour ${client} :</strong> L'autocar <strong>${lockedBus.name}</strong> est plein (40/40) !`, true);
+            return;
+          }
+
+          if (useLock) {
+            setMessage(`Le <strong>Guichet ${g.num}</strong> (${AGENCIES[agencyIdx]}) verrouille le bus <strong>${lockedBus.name}</strong> pour <strong>${client}</strong>.`);
+          } else {
+            setMessage(`<strong>Sans verrou :</strong> Le <strong>Guichet ${g.num}</strong> lit la place n°${seatIndex + 1} comme libre pour <strong>${client}</strong>...`, true);
+          }
+
+          await sleep(650);
+
+          const tk = assignSeat(lockedBus, seatIndex, client, AGENCIES[agencyIdx], g.num);
+
+          if (lockedBus.seats[seatIndex].collision) {
+            setMessage(`<strong>SURRÉSERVATION DÉTECTÉE (Partie 1) !</strong> Plusieurs guichets ont vendu le même <strong>Siège n°${tk.seat}</strong> sur ${lockedBus.name} faute de verrou !`, true);
+          } else if (isBusFull(lockedBus)) {
+            setMessage(`<strong>Bus complet (40/40) !</strong> Dernier siège vendu à <strong>${client}</strong>. Les réservations sont arrêtées jusqu'au démarrage du bus.`, true);
+          } else {
+            setMessage(`Ticket #${tk.id} vendu à <strong>${client}</strong> (Siège n°${tk.seat} sur ${lockedBus.name}) par le <strong>Guichet ${g.num}</strong>.`);
+          }
+        });
+      }
+
+      g.busy = false;
+      g.text = "Libre — attend un client";
+      render();
+    }
+
+    function testConcurrent() {
+      const routeId = parseInt(document.getElementById("route-select").value, 10);
+      if (isBusFull(buses[routeId])) {
+        setMessage(`<strong>Impossible :</strong> Ce bus est plein (40/40). Faites-le démarrer avant d'ajouter des voyageurs.`, true);
+        return;
+      }
+      const batch = ["Aya", "Adam", "Amira", "Karim"];
+      if (useLock) {
+        setMessage(`<strong>Test simultané (Avec verrou) :</strong> 4 clients arrivent en même temps aux 4 guichets. Grâce au verrou, chacun obtient un siège différent !`);
+      } else {
+        setMessage(`<strong>Test simultané (Sans verrou — Partie 1) :</strong> 4 clients arrivent en même temps sans protection : ils vont entrer en collision sur le même siège !`, true);
+      }
+      batch.forEach((name, idx) => {
+        buyTicket(name, idx);
+      });
+    }
+
+    function cancelTicket(ticketId) {
+      const idx = tickets.findIndex(t => t.id === ticketId);
+      if (idx === -1) return;
+      const tk = tickets[idx];
+      const bus = buses[tk.routeId];
+
+      // Libérer le siège si c'est le même départ
+      if (bus.departureNum === tk.departure && bus.seats[tk.seat - 1]) {
+        const seatObj = bus.seats[tk.seat - 1];
+        seatObj.clients = seatObj.clients.filter(c => c !== tk.client);
+        if (seatObj.clients.length === 0) {
+          bus.seats[tk.seat - 1] = null;
+        } else if (seatObj.clients.length === 1) {
+          seatObj.collision = false;
+        }
+      }
+
+      tickets.splice(idx, 1);
+      addLog(tk.agency, `ANNULATION Ticket #${tk.id} (${tk.client}) → Siège n°${tk.seat} libéré sur ${tk.route}.`, "warn");
+      setMessage(`<strong>Billet #${tk.id} annulé :</strong> Le siège n°${tk.seat} sur <strong>${tk.route}</strong> est de nouveau libre !`);
+      render();
+    }
+
+    function openTicketModal(ticketId) {
+      const tk = tickets.find(t => t.id === ticketId);
+      if (!tk) return;
+      document.getElementById("bp-id").textContent = `TICKET #${String(tk.id).padStart(3, "0")}`;
+      document.getElementById("bp-route").textContent = tk.route;
+      document.getElementById("bp-client").textContent = tk.client;
+      document.getElementById("bp-seat").textContent = `Place n°${String(tk.seat).padStart(2, "0")}`;
+      document.getElementById("bp-agency").textContent = tk.agency;
+      document.getElementById("bp-guichet").textContent = `Guichet ${tk.guichet} • Départ n°${tk.departure}`;
+      document.getElementById("ticket-modal").classList.add("open");
+    }
+
+    function closeModal(event) {
+      if (!event || event.target.id === "ticket-modal") {
+        document.getElementById("ticket-modal").classList.remove("open");
+      }
+    }
+
+    function fillBusDemo() {
+      const routeId = parseInt(document.getElementById("route-select").value, 10);
+      const bus = buses[routeId];
+      if (isBusFull(bus)) return;
+
+      for (let i = 0; i < 40; i++) {
+        if (bus.seats[i] === null) {
+          const client = NAMES[i % NAMES.length];
+          const tk = {
+            id: ticketNum++,
+            client,
+            agency: AGENCIES[currentAgency],
+            guichet: (i % 4) + 1,
+            routeId: bus.id,
+            route: bus.name,
+            departure: bus.departureNum,
+            seat: i + 1
+          };
+          bus.seats[i] = { clients: [client], collision: false };
+          tickets.unshift(tk);
+        }
+      }
+
+      addLog(AGENCIES[currentAgency], `Autocar ${bus.name} (Départ n°${bus.departureNum}) rempli à 40/40. Ventes suspendues.`, "warn");
+      setMessage(`<strong>Autocar plein (40/40 places) !</strong> Toutes les places de <strong>${bus.name}</strong> sont occupées. Les réservations sont arrêtées jusqu'à ce que le bus démarre.`, true);
+      render();
+    }
+
+    function departBus() {
+      const routeId = parseInt(document.getElementById("route-select").value, 10);
+      const bus = buses[routeId];
+
+      const oldDep = bus.departureNum;
+      bus.departureNum++;
+      bus.seats = Array(40).fill(null);
+
+      addLog("DÉPART BUS", `${bus.name} (Départ n°${oldDep}) parti. Ouverture du Départ n°${bus.departureNum} (40 places libres).`, "ok");
+      setMessage(`<strong>Départ effectué !</strong> L'autocar <strong>${bus.name} (Départ n°${oldDep})</strong> est parti avec ses 40 voyageurs. Un nouvel autocar vide (<strong>Départ n°${bus.departureNum}</strong>) est prêt !`);
+      render();
+    }
+
+    function render() {
+      const routeId = parseInt(document.getElementById("route-select").value, 10);
+      const bus = buses[routeId];
+      const free = bus.seats.filter(s => s === null).length;
+      const full = free === 0;
+
+      // Badge global
+      const statsBadge = document.getElementById("global-stats");
+      statsBadge.textContent = `${tickets.length} billet(s) actif(s) • ${duplicatesCount} doublon(s)`;
+      statsBadge.className = duplicatesCount > 0 ? "badge-ok danger" : "badge-ok";
+
+      // Barre rapide des 5 autocars
+      document.getElementById("fleet-bar").innerHTML = buses.map(b => {
+        const occ = b.seats.filter(s => s !== null).length;
+        const isFull = occ === 40;
+        const isSel = b.id === routeId;
+        return `
+          <button class="fleet-pill ${isSel ? "selected" : ""} ${isFull ? "full" : ""}" onclick="selectBusFromFleet(${b.id})">
+            <div class="fleet-name">${b.name}</div>
+            <div class="fleet-count">${isFull ? "40/40 COMPLET" : `${occ}/40 occupées`} • Dép.${b.departureNum}</div>
+          </button>
+        `;
+      }).join("");
+
+      // Guichets
+      document.getElementById("guichets-title").textContent = `Les 4 Guichets de ${AGENCIES[currentAgency]}`;
+      document.getElementById("guichets-grid").innerHTML = guichets[currentAgency].map(g => `
+        <div class="guichet ${g.busy ? "busy" : ""}">
+          <h3>Guichet ${g.num}</h3>
+          <span class="state">${g.busy ? "Occupé" : "Libre"}</span>
+          <p>${g.text}</p>
+        </div>
+      `).join("");
+
+      // Boutons d'achat
+      const buyBtn = document.getElementById("btn-buy");
+      const demoBtn = document.getElementById("btn-demo");
+      const fillBtn = document.getElementById("btn-fill");
+      buyBtn.disabled = full;
+      demoBtn.disabled = full;
+      fillBtn.disabled = full;
+      buyBtn.textContent = full ? "Bus plein (Arrêt ventes)" : "Acheter un ticket";
+
+      // Carte autocar
+      const busCard = document.getElementById("bus-card");
+      busCard.className = full ? "bus-card is-full" : "bus-card";
+      document.getElementById("bus-title").textContent = `Autocar : ${bus.name} (Départ n°${bus.departureNum})`;
+      document.getElementById("bus-free").textContent = full
+        ? "0 place libre — Autocar complet (en attente de démarrage)"
+        : `${free} places libres sur 40`;
+
+      const lockEl = document.getElementById("bus-lock");
+      const departBtn = document.getElementById("btn-depart");
+
+      if (full) {
+        lockEl.textContent = "COMPLET (40/40) — Ventes arrêtées";
+        lockEl.className = "bus-lock locked";
+        departBtn.style.display = "inline-block";
+      } else if (bus.lockedBy) {
+        lockEl.textContent = `Verrouillé par ${bus.lockedBy}`;
+        lockEl.className = "bus-lock locked";
+        departBtn.style.display = "none";
+      } else {
+        lockEl.textContent = useLock ? "Bus libre (verrou prêt)" : "Bus libre (SANS VERROU)";
+        lockEl.className = useLock ? "bus-lock" : "bus-lock locked";
+        departBtn.style.display = "none";
+      }
+
+      document.getElementById("seats-grid").innerHTML = bus.seats.map((seat, i) => {
+        if (!seat) {
+          return `<div class="seat" title="Place ${i + 1} : Libre">Place ${i + 1}</div>`;
+        }
+        const label = seat.collision ? `DOUBLON (${seat.clients.length})` : seat.clients[0].slice(0, 7);
+        const title = seat.collision
+          ? `SURRÉSERVATION Place ${i + 1} : ${seat.clients.join(" + ")}`
+          : `Place ${i + 1} : Vendu à ${seat.clients[0]}`;
+        return `<div class="seat taken ${seat.collision ? "collision" : ""}" title="${title}">${label}</div>`;
+      }).join("");
+
+      // Tickets
+      document.getElementById("tickets-count-label").textContent = `${tickets.length} billet(s)`;
+      const tGrid = document.getElementById("tickets-grid");
+      if (tickets.length === 0) {
+        tGrid.innerHTML = `<div class="subtitle">Aucun ticket acheté pour l'instant.</div>`;
+      } else {
+        tGrid.innerHTML = tickets.map(t => `
+          <div class="ticket">
+            <div class="ticket-top">
+              <span>TICKET #${t.id}</span>
+              <span>SIÈGE ${t.seat}</span>
+            </div>
+            <div class="ticket-client">${t.client}</div>
+            <div class="ticket-info">${t.route} (Départ n°${t.departure})</div>
+            <div class="ticket-info">${t.agency} • Guichet ${t.guichet}</div>
+            <div class="ticket-actions">
+              <button class="btn-ticket-sm" onclick="openTicketModal(${t.id})">Voir billet</button>
+              <button class="btn-ticket-sm cancel" onclick="cancelTicket(${t.id})">Annuler</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    addLog("SYSTÈME", "Initialisation : 3 agences, 12 guichets, 5 autocars (40 places) prêts.", "ok");
+    render();
+  </script>
+</body>
+</html>

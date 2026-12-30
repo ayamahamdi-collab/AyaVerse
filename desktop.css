@@ -44,3 +44,5 @@ header #deskTime{font:700 15px Consolas,monospace} @media(max-width:950px){heade
 .labApp strong{font-size:21px}.labApp span{font-size:15px;flex:1}.labApp b{background:#fcbaca;color:#482338;padding:4px 14px;border:2px solid var(--edge);box-shadow:var(--bevel);border-radius:5px}
 .labApp:first-child b{background:#bbe6ab}.labApp:last-child b{background:#a8dffb}
 .labApp:is(:hover,:focus-visible){transform:translateY(-3px);background:var(--soft)}
+
+.labApp .labIcon{display:grid;place-items:center;height:78px;flex:none}.labLinks{margin:16px auto;display:flex;flex-wrap:wrap;gap:12px}.labLinks a{color:var(--rose);font-weight:bold;padding:6px}

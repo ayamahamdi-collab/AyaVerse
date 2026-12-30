@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="Aesthetic Pink & Purple University Absence Tracker. Track your 3 absence chances per Cours, TD, and TP with interactive heart-shaped checkboxes.">
+  <meta name="theme-color" content="#f5e8fc">
+  <title>🌸 Uni Absence Tracker | 3 Chances Heart Tracker</title>
+
+  <!-- Google Fonts for Aesthetic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       🌸 University Absence Tracker - Pink & Purple Aesthetic Theme
+       ========================================================================== */
+    :root {
+      --bg-gradient-start: #fdf2f8;
+      --bg-gradient-mid: #f5e8fc;
+      --bg-gradient-end: #ede4ff;
+      
+      --primary-pink: #ec4899;
+      --primary-pink-hover: #db2777;
+      --primary-pink-light: #fce7f3;
+      --primary-pink-glow: rgba(236, 72, 153, 0.35);
+
+      --primary-purple: #a855f7;
+      --primary-purple-hover: #9333ea;
+      --primary-purple-light: #f3e8ff;
+      --primary-purple-glow: rgba(168, 85, 247, 0.35);
+
+      --accent-rose: #fb7185;
+      --accent-lavender: #c084fc;
+      --accent-orchid: #e879f9;
+      --accent-blush: #ffe4e6;
+      --accent-violet: #8b5cf6;
+      
+      --safe-color: #10b981;
+      --safe-bg: rgba(16, 185, 129, 0.12);
+      --warning-color: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --danger-color: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.15);
+      --danger-glow: rgba(244, 63, 94, 0.4);
+
+      --surface-glass: rgba(255, 255, 255, 0.75);
+      --surface-glass-strong: rgba(255, 255, 255, 0.9);
+      --surface-glass-subtle: rgba(255, 255, 255, 0.5);
+      --border-glass: rgba(255, 255, 255, 0.8);
+      --border-glass-card: rgba(236, 72, 153, 0.2);
+
+      --text-main: #4a1d6a;
+      --text-secondary: #7e4b9e;
+      --text-muted: #a782be;
+      --text-light: #ffffff;
+      
+      --shadow-sm: 0 4px 12px rgba(168, 85, 247, 0.08);
+      --shadow-md: 0 8px 24px rgba(168, 85, 247, 0.12), 0 2px 6px rgba(236, 72, 153, 0.08);
+      --shadow-lg: 0 16px 40px rgba(168, 85, 247, 0.18), 0 6px 16px rgba(236, 72, 153, 0.12);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 9999px;
+      
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Midnight Lavender Dark Mode */
+    [data-theme="dark"] {
+      --bg-gradient-start: #170f2b;
+      --bg-gradient-mid: #21123a;
+      --bg-gradient-end: #130a21;
+
+      --surface-glass: rgba(35, 20, 58, 0.72);
+      --surface-glass-strong: rgba(43, 24, 71, 0.88);
+      --surface-glass-subtle: rgba(30, 16, 50, 0.6);
+      --border-glass: rgba(236, 72, 153, 0.25);
+      --border-glass-card: rgba(168, 85, 247, 0.25);
+
+      --text-main: #fdf2f8;
+      --text-secondary: #d8b4fe;
+      --text-muted: #a894c2;
+
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', 'Quicksand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 10% 15%, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Dreamy Ambient Orbs */
+    .bg-ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.6;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-1 {
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.35) 0%, rgba(244, 114, 182, 0) 70%);
+      top: -80px;
+      right: -50px;
+      animation-duration: 22s;
+    }
+
+    .bg-orb-2 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, rgba(192, 132, 252, 0) 70%);
+      bottom: 50px;
+      left: -100px;
+      animation-duration: 26s;
+      animation-delay: -5s;
+    }
+
+    .bg-orb-3 {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(251, 113, 133, 0.25) 0%, rgba(253, 226, 236, 0) 70%);
+      top: 45%;
+      left: 35%;
+      animation-duration: 28s;
+      animation-delay: -10s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-40px) scale(1.08) translateX(25px); }
+      100% { transform: translateY(30px) scale(0.95) translateX(-20px); }
+    }
+
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      position: relative;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 12px;
+    }
+
+    .brand-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ec4899, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35);
+      animation: pulseLogo 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(236, 72, 153, 0.35); }
+      50% { transform: scale(1.04); box-shadow: 0 10px 26px rgba(168, 85, 247, 0.45); }
+    }
+
+    .brand-titles h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #db2777 0%, #9333ea 70%, #6366f1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-icon-soft {
+      background: var(--surface-glass);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-icon-soft:hover {
+      background: var(--surface-glass-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-pink);
+    }
+
+    .btn-icon-soft:active {
+      transform: translateY(0);
+    }
+
+    .stats-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: transform var(--transition-bounce), box-shadow var(--transition-fast);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-pink), var(--primary-purple));
+      opacity: 0.7;
+    }
+
+    .stat-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: var(--primary-pink-light);
+      color: var(--primary-pink);
+      flex-shrink: 0;
+    }
+
+    .stat-icon-wrap.purple {
+      background: var(--primary-purple-light);
+      color: var(--primary-purple);
+    }
+
+    .stat-icon-wrap.danger {
+      background: var(--danger-bg);
+      color: var(--danger-color);
+    }
+
+    .stat-icon-wrap.safe {
+      background: var(--safe-bg);
+      color: var(--safe-color);
+    }
+
+    .stat-info .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .stat-info .stat-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .info-callout {
+      background: linear-gradient(135deg, rgba(252, 231, 243, 0.85), rgba(243, 232, 255, 0.85));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .info-callout {
+      background: linear-gradient(135deg, rgba(54, 25, 78, 0.7), rgba(41, 19, 64, 0.7));
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+
+    .callout-text {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .callout-tag {
+      background: linear-gradient(135deg, var(--primary-pink), var(--primary-purple));
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 260px;
+      flex: 1;
+      max-width: 380px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-glass-card);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      outline: none;
+      transition: all var(--transition-fast);
+    }
+
+    .search-box input:focus {
+      background: var(--surface-glass-strong);
+      border-color: var(--primary-pink);
+      box-shadow: 0 0 0 3px var(--primary-pink-glow);
+    }
+
+    .search-box .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 16px;
+    }
+
+    .legend-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-glass);
+      border: 1px solid var(--border-glass);
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legend-dot.safe { background: var(--safe-color); }
+    .legend-dot.warn { background: var(--warning-color); }
+    .legend-dot.danger { background: var(--danger-color); }
+
+    .table-card-wrapper {
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table-responsive::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-responsive::-webkit-scrollbar-track {
+      background: rgba(236, 72, 153, 0.05);
+    }
+    .table-responsive::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.25);
+      border-radius: 10px;
+    }
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+      background: rgba(236, 72, 153, 0.4);
+    }
+
+    .absence-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+      min-width: 760px;
+    }
+
+    .absence-table thead {
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.18), rgba(168, 85, 247, 0.18));
+      border-bottom: 2px solid rgba(236, 72, 153, 0.2);
+    }
+
+    .absence-table th {
+      padding: 18px 20px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-bottom: 1px solid rgba(236, 72, 153, 0.15);
+    }
+
+    .absence-table th.col-module {
+      width: 30%;
+      min-width: 210px;
+    }
+
+    .absence-table th.col-case {
+      width: 22%;
+      min-width: 170px;
+      text-align: center;
+    }
+
+    .absence-table th.col-actions {
+      width: 8%;
+      text-align: right;
+      min-width: 80px;
+    }
+
+    .th-header-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .th-badge {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      color: var(--primary-pink);
+      font-weight: 700;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+    }
+
+    [data-theme="dark"] .th-badge {
+      background: rgba(45, 20, 70, 0.85);
+    }
+
+    .absence-table tbody tr {
+      transition: background-color var(--transition-fast);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.12);
+    }
+
+    .absence-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .absence-table tbody tr:hover {
+      background-color: rgba(255, 255, 255, 0.45);
+    }
+
+    [data-theme="dark"] .absence-table tbody tr:hover {
+      background-color: rgba(60, 30, 95, 0.35);
+    }
+
+    .absence-table tbody tr.row-danger {
+      background-color: rgba(244, 63, 94, 0.08);
+    }
+    .absence-table tbody tr.row-danger:hover {
+      background-color: rgba(244, 63, 94, 0.14);
+    }
+
+    .absence-table td {
+      padding: 16px 20px;
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.08);
+    }
+
+    .module-cell-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .module-header-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .module-code-badge {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary-pink), var(--primary-purple));
+      padding: 3px 12px;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(236, 72, 153, 0.25);
+      display: inline-block;
+      letter-spacing: 0.5px;
+    }
+
+    .module-name-full {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: block;
+    }
+
+    .module-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      width: fit-content;
+      margin-top: 2px;
+    }
+
+    .module-status-chip.safe {
+      background: var(--safe-bg);
+      color: var(--safe-color);
+    }
+    .module-status-chip.warning {
+      background: var(--warning-bg);
+      color: var(--warning-color);
+    }
+    .module-status-chip.danger {
+      background: var(--danger-bg);
+      color: var(--danger-color);
+      animation: pulseDanger 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.03); }
+    }
+
+    .hearts-case-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.4);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(236, 72, 153, 0.15);
+      transition: all var(--transition-fast);
+      min-width: 140px;
+    }
+
+    [data-theme="dark"] .hearts-case-container {
+      background: rgba(30, 16, 52, 0.4);
+      border-color: rgba(168, 85, 247, 0.2);
+    }
+
+    .hearts-case-container:hover {
+      background: rgba(255, 255, 255, 0.7);
+      border-color: var(--primary-pink);
+      transform: translateY(-1px);
+    }
+
+    .hearts-case-container.case-danger {
+      border-color: var(--danger-color);
+      background: rgba(244, 63, 94, 0.12);
+      box-shadow: 0 0 14px var(--danger-glow);
+    }
+
+    /* 💖 Heart Checkbox Component */
+    .heart-checkbox-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .heart-native-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .heart-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: transparent;
+      transition: transform var(--transition-bounce), filter var(--transition-fast);
+      position: relative;
+    }
+
+    .heart-svg {
+      width: 26px;
+      height: 26px;
+      transition: all var(--transition-bounce);
+      filter: drop-shadow(0 2px 4px rgba(168, 85, 247, 0.15));
+    }
+
+    .heart-svg path {
+      fill: rgba(244, 114, 182, 0.12);
+      stroke: #c084fc;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: all var(--transition-bounce);
+    }
+
+    .heart-checkbox-wrapper:hover .heart-btn {
+      transform: scale(1.18);
+    }
+    .heart-checkbox-wrapper:hover .heart-svg path {
+      fill: rgba(236, 72, 153, 0.25);
+      stroke: var(--primary-pink);
+    }
+
+    .heart-native-input:checked + .heart-btn .heart-svg {
+      animation: heartPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      filter: drop-shadow(0 4px 10px rgba(236, 72, 153, 0.55));
+    }
+
+    .heart-native-input:checked + .heart-btn .heart-svg path {
+      fill: url(#heartGradient);
+      stroke: #db2777;
+      stroke-width: 1.2;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(0.6); }
+      50% { transform: scale(1.35) rotate(-6deg); }
+      75% { transform: scale(0.95) rotate(4deg); }
+      100% { transform: scale(1.05) rotate(0deg); }
+    }
+
+    .heart-native-input:focus-visible + .heart-btn {
+      outline: 2px solid var(--primary-purple);
+      outline-offset: 3px;
+      background: rgba(168, 85, 247, 0.15);
+    }
+
+    .heart-counter-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      position: absolute;
+      bottom: -13px;
+      opacity: 0.8;
+      letter-spacing: -0.3px;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .btn-mini-action {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-mini-action:hover {
+      background: var(--surface-glass);
+      color: var(--primary-pink);
+      border-color: var(--border-glass-card);
+      transform: scale(1.1);
+    }
+
+    .empty-table-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-table-state .empty-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .app-footer {
+      margin-top: 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-quote {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-glass);
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-glass);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(23, 15, 43, 0.55);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-window {
+      background: var(--surface-glass-strong);
+      border: 1.5px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .modal-backdrop.is-open .modal-window {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .modal-close-btn:hover {
+      color: var(--primary-pink);
+    }
+
+    .modal-body {
+      margin-bottom: 22px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn-primary-pink {
+      background: linear-gradient(135deg, var(--primary-pink), var(--primary-purple));
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary-pink:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.45);
+    }
+
+    .btn-secondary-soft {
+      background: var(--surface-glass);
+      border: 1px solid var(--border-glass-card);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-secondary-soft:hover {
+      background: var(--surface-glass-strong);
+    }
+
+    .particle-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 18px;
+      animation: floatSparkle 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes floatSparkle {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+      50% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(180deg); }
+      100% { opacity: 0; transform: translate(var(--tx), calc(var(--ty) + 20px)) scale(0.4) rotate(360deg); }
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass-card);
+      background: var(--surface-glass);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary-pink);
+      box-shadow: 0 0 0 3px var(--primary-pink-glow);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--surface-glass-strong);
+      border: 1px solid var(--border-glass);
+      border-left: 4px solid var(--primary-pink);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateX(100px);
+      opacity: 0;
+      animation: slideInToast 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes slideInToast {
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 16px 12px 40px;
+      }
+      .brand-titles h1 {
+        font-size: 1.45rem;
+      }
+      .stats-banner {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .stat-card {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+      .stat-icon-wrap {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+      }
+      .stat-info .stat-value {
+        font-size: 1.25rem;
+      }
+      .search-box {
+        min-width: 100%;
+      }
+      .controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .absence-table th, .absence-table td {
+        padding: 12px 10px;
+      }
+      .hearts-case-container {
+        gap: 6px;
+        padding: 6px 8px;
+        min-width: 110px;
+      }
+      .heart-btn {
+        width: 28px;
+        height: 28px;
+      }
+      .heart-svg {
+        width: 22px;
+        height: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Floating Glowing Orbs -->
+  <div class="bg-ambient-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-ambient-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-ambient-orb bg-orb-3" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <div class="brand-logo-badge" aria-hidden="true">
+          <span>💖</span>
+        </div>
+        <div class="brand-titles">
+          <h1>
+            <span>Absence Tracker</span>
+            <span style="font-size: 1.3rem;">✨</span>
+          </h1>
+          <p class="brand-subtitle">
+            <span>🌸</span>
+            <span>University Modules • 3 Chances Absence Rule</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Controls -->
+      <div class="header-actions">
+        <button id="btn-sound-toggle" class="btn-icon-soft" aria-label="Toggle sound effects">
+          <span>🔊</span>
+          <span>Sound On</span>
+        </button>
+
+        <button id="btn-theme-toggle" class="btn-icon-soft" aria-label="Toggle theme">
+          <span>🌸</span>
+          <span>Pastel</span>
+        </button>
+
+        <button id="btn-copy-summary" class="btn-icon-soft" aria-label="Copy attendance summary to clipboard">
+          <span>📋</span>
+          <span>Share</span>
+        </button>
+
+        <button id="btn-reset-all" class="btn-icon-soft" style="color: var(--danger-color);" aria-label="Reset all absence data">
+          <span>↺</span>
+          <span>Reset All</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Info / Rule Callout -->
+    <section class="info-callout" aria-label="University Attendance Policy Info">
+      <div class="callout-text">
+        <span class="callout-tag">Rules</span>
+        <span>
+          Every case (<strong>Cours</strong>, <strong>TD</strong>, <strong>TP</strong>) grants <strong>3 absence chances</strong>.
+          Check a heart <strong style="color: var(--primary-pink);">❤️</strong> whenever you miss a session. 
+          When all 3 hearts are filled, you reach the <em>Exclusion Risk</em> threshold!
+        </span>
+      </div>
+      <div>
+        <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary-purple);">✨ Auto-Saved</span>
+      </div>
+    </section>
+
+    <!-- Top Stats Banner -->
+    <section class="stats-banner" aria-label="Attendance Statistics">
+      <div class="stat-card">
+        <div class="stat-icon-wrap">
+          <span>💔</span>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-total-absences">0</div>
+          <div class="stat-label">Total Absences</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrap safe">
+          <span>🛡️</span>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-health-rate">100%</div>
+          <div class="stat-label">Attendance Safety</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrap purple">
+          <span>💖</span>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-chances-left">63</div>
+          <div class="stat-label">Chances Remaining</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrap danger">
+          <span>🚨</span>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="stat-danger-count">0</div>
+          <div class="stat-label">Modules at Risk</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input 
+          type="search" 
+          id="module-search-input" 
+          placeholder="Search module (SE, GL, Compilation, etc.)..."
+          aria-label="Filter modules"
+        >
+      </div>
+
+      <div class="legend-chips">
+        <span class="legend-chip">
+          <span class="legend-dot safe"></span>
+          <span>Safe (3 left)</span>
+        </span>
+        <span class="legend-chip">
+          <span class="legend-dot warn"></span>
+          <span>Warning (1-2 left)</span>
+        </span>
+        <span class="legend-chip">
+          <span class="legend-dot danger"></span>
+          <span>Exclusion Risk (3 checked)</span>
+        </span>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button id="btn-add-module" class="btn-icon-soft" aria-label="Add custom university module">
+          <span>➕</span>
+          <span>Add Module</span>
+        </button>
+
+        <button id="btn-export-json" class="btn-icon-soft" title="Download backup data as JSON" aria-label="Export data as JSON">
+          <span>💾</span>
+          <span>Backup</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Glassmorphic Table Card -->
+    <main class="table-card-wrapper">
+      <div class="table-responsive">
+        <table class="absence-table" id="absence-table" aria-label="University Absence Table">
+          <thead>
+            <tr>
+              <!-- 4 Cases Requested: Modules, Cours, TD, TP -->
+              <th scope="col" class="col-module">
+                <div class="th-header-inner">
+                  <span>📚</span>
+                  <span>Modules</span>
+                </div>
+              </th>
+
+              <th scope="col" class="col-case">
+                <div class="th-header-inner">
+                  <span>📖</span>
+                  <span>Cours</span>
+                  <span class="th-badge">3 Hearts</span>
+                </div>
+              </th>
+
+              <th scope="col" class="col-case">
+                <div class="th-header-inner">
+                  <span>✏️</span>
+                  <span>TD</span>
+                  <span class="th-badge">3 Hearts</span>
+                </div>
+              </th>
+
+              <th scope="col" class="col-case">
+                <div class="th-header-inner">
+                  <span>💻</span>
+                  <span>TP</span>
+                  <span class="th-badge">3 Hearts</span>
+                </div>
+              </th>
+
+              <th scope="col" class="col-actions" aria-label="Module actions">
+                <span>↺</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="absence-table-body">
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                🌸 Loading your university modules... 💖
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Motivational Footer -->
+    <footer class="app-footer">
+      <div class="footer-quote">
+        <span id="footer-quote-text">
+          🌟 Perfect attendance! All 3 hearts in every session are unshaded! Keep up the fabulous work! 💖
+        </span>
+      </div>
+      <p style="font-size: 0.8rem; margin-top: 6px;">
+        Designed with 💖 for university students • Check a heart when absent • Stay safe & pass your semester! ✨
+      </p>
+    </footer>
+  </div>
+
+  <!-- Modal: Reset All -->
+  <div class="modal-backdrop" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title" id="reset-modal-title">
+          <span>⚠️</span>
+          <span>Reset All Absences?</span>
+        </h2>
+        <button class="modal-close-btn" id="btn-cancel-reset" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to uncheck all heart checkboxes across all modules? This will give you back all 3 chances for the new semester.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary-soft" onclick="document.getElementById('reset-modal').classList.remove('is-open')">Cancel</button>
+        <button class="btn-primary-pink" id="btn-confirm-reset" style="background: linear-gradient(135deg, #f43f5e, #db2777);">Yes, Reset All 🌸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Module -->
+  <div class="modal-backdrop" id="add-module-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title" id="add-modal-title">
+          <span>➕</span>
+          <span>Add University Module</span>
+        </h2>
+        <button class="modal-close-btn" id="btn-cancel-add-mod" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="form-add-module">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="new-mod-code">Module Code / Acronym (e.g. RES, ARCHI, ANG)</label>
+            <input type="text" id="new-mod-code" required placeholder="e.g. RES" maxlength="12">
+          </div>
+          <div class="form-group">
+            <label for="new-mod-name">Full Module Name</label>
+            <input type="text" id="new-mod-name" placeholder="e.g. Réseaux Informatiques" maxlength="60">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary-soft" onclick="document.getElementById('add-module-modal').classList.remove('is-open')">Cancel</button>
+          <button type="submit" class="btn-primary-pink">Add Module 💖</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Embedded JavaScript Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Default requested modules
+      const DEFAULT_MODULES = [
+        { id: 'SE', code: 'SE', name: 'Systèmes d\'Exploitation' },
+        { id: 'GL', code: 'GL', name: 'Génie Logiciel' },
+        { id: 'compilation', code: 'Compilation', name: 'Théorie & Compilateurs' },
+        { id: 'IHM', code: 'IHM', name: 'Interaction Homme-Machine' },
+        { id: 'Probability', code: 'Probability', name: 'Probabilités & Statistiques' },
+        { id: 'PL', code: 'PL', name: 'Programmation Linéaire' },
+        { id: 'ENVS', code: 'ENVS', name: 'Entrepreneuriat & Veille Stratégique' }
+      ];
+
+      const STORAGE_KEY = 'uni_absence_tracker_data_v1';
+      const SETTINGS_KEY = 'uni_absence_tracker_settings_v1';
+
+      let state = {
+        modules: [],
+        absences: {},
+        settings: {
+          soundEnabled: true,
+          darkMode: false,
+          searchQuery: ''
+        }
+      };
+
+      let audioCtx = null;
+
+      function initAudio() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(type) {
+        if (!state.settings.soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+
+          const now = audioCtx.currentTime;
+
+          if (type === 'check') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(840, now + 0.12);
+
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === 'uncheck') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(580, now);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.1);
+
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } else if (type === 'danger') {
+            const notes = [659.25, 523.25, 440];
+            notes.forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+              gain.gain.setValueAtTime(0.18, now + idx * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.25);
+
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.08);
+              osc.stop(now + idx * 0.08 + 0.28);
+            });
+          } else if (type === 'sparkle') {
+            const notes = [880, 1108.73, 1318.51, 1760];
+            notes.forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+
+              gain.gain.setValueAtTime(0.12, now + idx * 0.05);
+              gain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.05 + 0.18);
+
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.05);
+              osc.stop(now + idx * 0.05 + 0.2);
+            });
+          }
+        } catch (e) {
+          console.warn('Audio not available:', e);
+        }
+      }
+
+      function loadData() {
+        try {
+          const savedSettings = localStorage.getItem(SETTINGS_KEY);
+          if (savedSettings) {
+            state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+          }
+
+          const savedData = localStorage.getItem(STORAGE_KEY);
+          if (savedData) {
+            const parsed = JSON.parse(savedData);
+            state.modules = parsed.modules || DEFAULT_MODULES;
+            state.absences = parsed.absences || {};
+          } else {
+            state.modules = JSON.parse(JSON.stringify(DEFAULT_MODULES));
+            state.absences = {};
+          }
+
+          state.modules.forEach(mod => {
+            if (!state.absences[mod.id]) {
+              state.absences[mod.id] = {
+                cours: [false, false, false],
+                td: [false, false, false],
+                tp: [false, false, false]
+              };
+            } else {
+              ['cours', 'td', 'tp'].forEach(type => {
+                if (!Array.isArray(state.absences[mod.id][type])) {
+                  state.absences[mod.id][type] = [false, false, false];
+                }
+                while (state.absences[mod.id][type].length < 3) {
+                  state.absences[mod.id][type].push(false);
+                }
+              });
+            }
+          });
+        } catch (err) {
+          console.error(err);
+          state.modules = JSON.parse(JSON.stringify(DEFAULT_MODULES));
+          state.absences = {};
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            modules: state.modules,
+            absences: state.absences
+          }));
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function triggerSparkleEffect(x, y) {
+        const symbols = ['💖', '🌸', '✨', '💜', '🎀', '⭐'];
+        const count = 7;
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement('span');
+          particle.className = 'particle-sparkle';
+          particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+          const distance = 35 + Math.random() * 45;
+          const tx = Math.cos(angle) * distance;
+          const ty = Math.sin(angle) * distance;
+
+          particle.style.left = `${x}px`;
+          particle.style.top = `${y}px`;
+          particle.style.setProperty('--tx', `${tx}px`);
+          particle.style.setProperty('--ty', `${ty}px`);
+
+          document.body.appendChild(particle);
+
+          setTimeout(() => {
+            if (particle.parentNode) {
+              particle.parentNode.removeChild(particle);
+            }
+          }, 950);
+        }
+      }
+
+      function computeStats() {
+        let totalAbsences = 0;
+        let totalOpportunities = state.modules.length * 9;
+        let modulesAtRisk = 0;
+        let modulesInDanger = 0;
+
+        state.modules.forEach(mod => {
+          const data = state.absences[mod.id] || { cours: [false, false, false], td: [false, false, false], tp: [false, false, false] };
+          const coursCount = data.cours.filter(Boolean).length;
+          const tdCount = data.td.filter(Boolean).length;
+          const tpCount = data.tp.filter(Boolean).length;
+          const modTotal = coursCount + tdCount + tpCount;
+          totalAbsences += modTotal;
+
+          if (coursCount === 3 || tdCount === 3 || tpCount === 3) {
+            modulesInDanger++;
+          } else if (coursCount === 2 || tdCount === 2 || tpCount === 2 || modTotal >= 2) {
+            modulesAtRisk++;
+          }
+        });
+
+        const safeChancesLeft = Math.max(0, totalOpportunities - totalAbsences);
+        const healthPercentage = totalOpportunities > 0 
+          ? Math.round((safeChancesLeft / totalOpportunities) * 100) 
+          : 100;
+
+        return {
+          totalAbsences,
+          totalOpportunities,
+          safeChancesLeft,
+          healthPercentage,
+          modulesInDanger,
+          modulesAtRisk
+        };
+      }
+
+      function renderStats() {
+        const stats = computeStats();
+
+        const statTotal = document.getElementById('stat-total-absences');
+        const statHealth = document.getElementById('stat-health-rate');
+        const statDanger = document.getElementById('stat-danger-count');
+        const statChances = document.getElementById('stat-chances-left');
+
+        if (statTotal) statTotal.textContent = stats.totalAbsences;
+        if (statHealth) statHealth.textContent = `${stats.healthPercentage}%`;
+        if (statDanger) statDanger.textContent = stats.modulesInDanger;
+        if (statChances) statChances.textContent = stats.safeChancesLeft;
+
+        const quoteEl = document.getElementById('footer-quote-text');
+        if (quoteEl) {
+          if (stats.modulesInDanger > 0) {
+            quoteEl.innerHTML = `🚨 Caution, cutie! <strong>${stats.modulesInDanger} module(s)</strong> reached 3 absences (exclusion risk). Attend every upcoming class!`;
+          } else if (stats.modulesAtRisk > 0) {
+            quoteEl.innerHTML = `⚠️ Stay mindful! You have <strong>${stats.modulesAtRisk} module(s)</strong> with 2 absences. Only 1 heart left!`;
+          } else if (stats.totalAbsences === 0) {
+            quoteEl.innerHTML = `🌟 Perfect attendance! All 3 hearts in every session are unshaded! Keep up the fabulous work! 💖`;
+          } else {
+            quoteEl.innerHTML = `✨ You're doing lovely! <strong>${stats.safeChancesLeft} chances</strong> still remaining across your courses. 💕`;
+          }
+        }
+      }
+
+      function getHeartSvg() {
+        return `
+          <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+            </defs>
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        `;
+      }
+
+      function buildHeartCase(moduleId, caseType, absenceArray) {
+        const container = document.createElement('div');
+        container.className = 'hearts-case-container';
+        container.setAttribute('data-module', moduleId);
+        container.setAttribute('data-case', caseType);
+
+        const checkedCount = absenceArray.filter(Boolean).length;
+        if (checkedCount === 3) {
+          container.classList.add('case-danger');
+        }
+
+        absenceArray.forEach((isChecked, index) => {
+          const heartNum = index + 1;
+          const inputId = `heart-${moduleId}-${caseType}-${index}`;
+
+          const wrapper = document.createElement('label');
+          wrapper.className = 'heart-checkbox-wrapper';
+          wrapper.setAttribute('for', inputId);
+          wrapper.setAttribute('title', `${moduleId} ${caseType.toUpperCase()} - Absence ${heartNum}/3`);
+
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.className = 'heart-native-input';
+          input.id = inputId;
+          input.checked = isChecked;
+
+          input.addEventListener('change', (e) => {
+            handleHeartToggle(moduleId, caseType, index, e.target.checked, e);
+          });
+
+          const btn = document.createElement('span');
+          btn.className = 'heart-btn';
+          btn.innerHTML = getHeartSvg();
+
+          const counter = document.createElement('span');
+          counter.className = 'heart-counter-label';
+          counter.textContent = `#${heartNum}`;
+
+          wrapper.appendChild(input);
+          wrapper.appendChild(btn);
+          wrapper.appendChild(counter);
+          container.appendChild(wrapper);
+        });
+
+        return container;
+      }
+
+      function handleHeartToggle(moduleId, caseType, index, isChecked, event) {
+        if (!state.absences[moduleId]) {
+          state.absences[moduleId] = { cours: [false, false, false], td: [false, false, false], tp: [false, false, false] };
+        }
+
+        state.absences[moduleId][caseType][index] = isChecked;
+        saveData();
+
+        if (isChecked) {
+          playSound('check');
+          const rect = event.target.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          triggerSparkleEffect(x, y);
+
+          const count = state.absences[moduleId][caseType].filter(Boolean).length;
+          if (count === 3) {
+            playSound('danger');
+            showToast(`🚨 Exclusion Risk: 3 absences reached in ${moduleId} ${caseType.toUpperCase()}!`);
+          }
+        } else {
+          playSound('uncheck');
+        }
+
+        updateModuleRow(moduleId);
+        renderStats();
+      }
+
+      function updateModuleRow(moduleId) {
+        const row = document.querySelector(`tr[data-module-id="${moduleId}"]`);
+        if (!row) return;
+
+        const data = state.absences[moduleId];
+        const coursCount = data.cours.filter(Boolean).length;
+        const tdCount = data.td.filter(Boolean).length;
+        const tpCount = data.tp.filter(Boolean).length;
+        const totalAbsences = coursCount + tdCount + tpCount;
+
+        const hasDanger = coursCount === 3 || tdCount === 3 || tpCount === 3;
+        row.classList.toggle('row-danger', hasDanger);
+
+        const chip = row.querySelector('.module-status-chip');
+        if (chip) {
+          chip.className = 'module-status-chip';
+          if (hasDanger) {
+            chip.classList.add('danger');
+            chip.innerHTML = '💔 0 chances (Exclusion Risk!)';
+          } else if (coursCount === 2 || tdCount === 2 || tpCount === 2) {
+            chip.classList.add('warning');
+            chip.innerHTML = '⚠️ 1 chance left in a case!';
+          } else if (totalAbsences === 0) {
+            chip.classList.add('safe');
+            chip.innerHTML = '✨ 3/3 chances safe';
+          } else {
+            chip.classList.add('safe');
+            chip.innerHTML = `🌸 ${9 - totalAbsences}/9 chances left`;
+          }
+        }
+
+        ['cours', 'td', 'tp'].forEach(cType => {
+          const container = row.querySelector(`.hearts-case-container[data-case="${cType}"]`);
+          if (container) {
+            const count = data[cType].filter(Boolean).length;
+            container.classList.toggle('case-danger', count === 3);
+          }
+        });
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById('absence-table-body');
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+        const query = state.settings.searchQuery.toLowerCase().trim();
+
+        const filteredModules = state.modules.filter(mod => {
+          return mod.code.toLowerCase().includes(query) || mod.name.toLowerCase().includes(query);
+        });
+
+        if (filteredModules.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td colspan="5" class="empty-table-state">
+              <span class="empty-icon">🌸</span>
+              <p>No university modules found matching "${escapeHtml(query)}".</p>
+            </td>
+          `;
+          tbody.appendChild(tr);
+          return;
+        }
+
+        filteredModules.forEach(mod => {
+          const data = state.absences[mod.id] || {
+            cours: [false, false, false],
+            td: [false, false, false],
+            tp: [false, false, false]
+          };
+
+          const coursCount = data.cours.filter(Boolean).length;
+          const tdCount = data.td.filter(Boolean).length;
+          const tpCount = data.tp.filter(Boolean).length;
+          const totalAbsences = coursCount + tdCount + tpCount;
+          const hasDanger = coursCount === 3 || tdCount === 3 || tpCount === 3;
+
+          const tr = document.createElement('tr');
+          tr.setAttribute('data-module-id', mod.id);
+          if (hasDanger) tr.classList.add('row-danger');
+
+          const tdModule = document.createElement('td');
+          tdModule.className = 'col-module';
+
+          let chipClass = 'safe';
+          let chipText = '✨ 3/3 chances safe';
+          if (hasDanger) {
+            chipClass = 'danger';
+            chipText = '💔 0 chances (Exclusion Risk!)';
+          } else if (coursCount === 2 || tdCount === 2 || tpCount === 2) {
+            chipClass = 'warning';
+            chipText = '⚠️ 1 chance left in a case!';
+          } else if (totalAbsences > 0) {
+            chipClass = 'safe';
+            chipText = `🌸 ${9 - totalAbsences}/9 chances left`;
+          }
+
+          tdModule.innerHTML = `
+            <div class="module-cell-content">
+              <div class="module-header-line">
+                <span class="module-code-badge">${escapeHtml(mod.code)}</span>
+              </div>
+              <span class="module-name-full">${escapeHtml(mod.name)}</span>
+              <span class="module-status-chip ${chipClass}">${chipText}</span>
+            </div>
+          `;
+          tr.appendChild(tdModule);
+
+          // Cours Column
+          const tdCours = document.createElement('td');
+          tdCours.className = 'col-case';
+          tdCours.appendChild(buildHeartCase(mod.id, 'cours', data.cours));
+          tr.appendChild(tdCours);
+
+          // TD Column
+          const tdTd = document.createElement('td');
+          tdTd.className = 'col-case';
+          tdTd.appendChild(buildHeartCase(mod.id, 'td', data.td));
+          tr.appendChild(tdTd);
+
+          // TP Column
+          const tdTp = document.createElement('td');
+          tdTp.className = 'col-case';
+          tdTp.appendChild(buildHeartCase(mod.id, 'tp', data.tp));
+          tr.appendChild(tdTp);
+
+          // Row Reset
+          const tdActions = document.createElement('td');
+          tdActions.className = 'col-actions';
+          tdActions.innerHTML = `
+            <div class="row-actions">
+              <button class="btn-mini-action btn-reset-row" title="Reset absences for ${escapeHtml(mod.code)}" data-module="${escapeHtml(mod.id)}">
+                ↺
+              </button>
+            </div>
+          `;
+          tr.appendChild(tdActions);
+
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.btn-reset-row').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const modId = btn.getAttribute('data-module');
+            if (confirm(`Reset all absences for module ${modId}?`)) {
+              resetModule(modId);
+            }
+          });
+        });
+
+        renderStats();
+      }
+
+      function resetModule(moduleId) {
+        if (state.absences[moduleId]) {
+          state.absences[moduleId].cours = [false, false, false];
+          state.absences[moduleId].td = [false, false, false];
+          state.absences[moduleId].tp = [false, false, false];
+          saveData();
+          renderTable();
+          playSound('sparkle');
+          showToast(`Module ${moduleId} reset! All hearts unshaded ✨`);
+        }
+      }
+
+      function resetAllData() {
+        state.modules.forEach(mod => {
+          state.absences[mod.id] = {
+            cours: [false, false, false],
+            td: [false, false, false],
+            tp: [false, false, false]
+          };
+        });
+        saveData();
+        renderTable();
+        playSound('sparkle');
+        showToast('✨ All university absences reset for the new semester!');
+      }
+
+      function addCustomModule(code, name) {
+        const cleanCode = code.trim().toUpperCase();
+        const cleanName = name.trim() || cleanCode;
+        if (!cleanCode) return;
+
+        if (state.modules.some(m => m.code.toUpperCase() === cleanCode)) {
+          alert(`Module ${cleanCode} already exists!`);
+          return;
+        }
+
+        const id = cleanCode.toLowerCase().replace(/[^a-z0-9]/g, '_');
+        const newMod = { id, code: cleanCode, name: cleanName };
+
+        state.modules.push(newMod);
+        state.absences[id] = {
+          cours: [false, false, false],
+          td: [false, false, false],
+          tp: [false, false, false]
+        };
+
+        saveData();
+        renderTable();
+        playSound('sparkle');
+        showToast(`Added module ${cleanCode} 🌸`);
+      }
+
+      function copySummaryToClipboard() {
+        let text = `🌸 University Absence Tracker Summary 🌸\n\n`;
+        state.modules.forEach(mod => {
+          const data = state.absences[mod.id] || { cours: [], td: [], tp: [] };
+          const c = data.cours.filter(Boolean).length;
+          const td = data.td.filter(Boolean).length;
+          const tp = data.tp.filter(Boolean).length;
+          const heartsC = '❤️'.repeat(c) + '🤍'.repeat(3 - c);
+          const heartsTD = '❤️'.repeat(td) + '🤍'.repeat(3 - td);
+          const heartsTP = '❤️'.repeat(tp) + '🤍'.repeat(3 - tp);
+
+          text += `📌 ${mod.code} (${mod.name}):\n`;
+          text += `   • Cours: ${c}/3 ${heartsC}\n`;
+          text += `   • TD:    ${td}/3 ${heartsTD}\n`;
+          text += `   • TP:    ${tp}/3 ${heartsTP}\n\n`;
+        });
+
+        const stats = computeStats();
+        text += `📊 Total Absences: ${stats.totalAbsences} / ${stats.totalOpportunities} (${stats.healthPercentage}% Attendance Safety)\n`;
+        if (stats.modulesInDanger > 0) {
+          text += `🚨 Warning: ${stats.modulesInDanger} module(s) reached 3 absences (exclusion risk)!\n`;
+        }
+        text += `💕 Tracked with University Absence Tracker`;
+
+        navigator.clipboard.writeText(text).then(() => {
+          playSound('sparkle');
+          showToast('📋 Summary copied to clipboard!');
+        }).catch(err => {
+          prompt('Copy your summary:', text);
+        });
+      }
+
+      function showToast(msg) {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'toast-container';
+          container.className = 'toast-container';
+          document.body.appendChild(container);
+        }
+
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<span>💖</span><span>${escapeHtml(msg)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(10px)';
+          toast.style.transition = 'all 0.3s ease';
+          setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 350);
+        }, 3200);
+      }
+
+      function applyTheme(isDark) {
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+          themeBtn.innerHTML = isDark ? `<span>🌙</span><span>Night</span>` : `<span>🌸</span><span>Pastel</span>`;
+        }
+      }
+
+      function updateSoundUI(enabled) {
+        const soundBtn = document.getElementById('btn-sound-toggle');
+        if (soundBtn) {
+          soundBtn.innerHTML = enabled ? `<span>🔊</span><span>Sound On</span>` : `<span>🔇</span><span>Muted</span>`;
+        }
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function init() {
+        loadData();
+        applyTheme(state.settings.darkMode);
+        updateSoundUI(state.settings.soundEnabled);
+        renderTable();
+
+        const soundBtn = document.getElementById('btn-sound-toggle');
+        if (soundBtn) {
+          soundBtn.addEventListener('click', () => {
+            state.settings.soundEnabled = !state.settings.soundEnabled;
+            updateSoundUI(state.settings.soundEnabled);
+            saveData();
+            if (state.settings.soundEnabled) playSound('sparkle');
+          });
+        }
+
+        const themeBtn = document.getElementById('btn-theme-toggle');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => {
+            state.settings.darkMode = !state.settings.darkMode;
+            applyTheme(state.settings.darkMode);
+            saveData();
+            playSound('check');
+          });
+        }
+
+        const copyBtn = document.getElementById('btn-copy-summary');
+        if (copyBtn) copyBtn.addEventListener('click', copySummaryToClipboard);
+
+        const searchInput = document.getElementById('module-search-input');
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            state.settings.searchQuery = e.target.value;
+            renderTable();
+          });
+        }
+
+        const resetAllBtn = document.getElementById('btn-reset-all');
+        const resetModal = document.getElementById('reset-modal');
+        const resetModalCancel = document.getElementById('btn-cancel-reset');
+        const resetModalConfirm = document.getElementById('btn-confirm-reset');
+
+        if (resetAllBtn && resetModal) {
+          resetAllBtn.addEventListener('click', () => resetModal.classList.add('is-open'));
+        }
+        if (resetModalCancel && resetModal) {
+          resetModalCancel.addEventListener('click', () => resetModal.classList.remove('is-open'));
+        }
+        if (resetModalConfirm && resetModal) {
+          resetModalConfirm.addEventListener('click', () => {
+            resetModal.classList.remove('is-open');
+            resetAllData();
+          });
+        }
+
+        const addModBtn = document.getElementById('btn-add-module');
+        const addModModal = document.getElementById('add-module-modal');
+        const addModCancel = document.getElementById('btn-cancel-add-mod');
+        const addModForm = document.getElementById('form-add-module');
+
+        if (addModBtn && addModModal) {
+          addModBtn.addEventListener('click', () => {
+            addModModal.classList.add('is-open');
+            const codeInp = document.getElementById('new-mod-code');
+            if (codeInp) codeInp.focus();
+          });
+        }
+        if (addModCancel && addModModal) {
+          addModCancel.addEventListener('click', () => addModModal.classList.remove('is-open'));
+        }
+        if (addModForm && addModModal) {
+          addModForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = document.getElementById('new-mod-code').value;
+            const name = document.getElementById('new-mod-name').value;
+            addCustomModule(code, name);
+            addModForm.reset();
+            addModModal.classList.remove('is-open');
+          });
+        }
+
+        document.querySelectorAll('.modal-backdrop').forEach(modal => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('is-open');
+          });
+        });
+
+        const exportBtn = document.getElementById('btn-export-json');
+        if (exportBtn) {
+          exportBtn.addEventListener('click', () => {
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute('href', dataStr);
+            dlAnchor.setAttribute('download', `absence-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast('📁 Backup downloaded!');
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
