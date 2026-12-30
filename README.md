@@ -1,13 +1,41 @@
-# AyaVerse
-An interactive pixel-art portfolio by Aya Mahamdi, a computer science student at the University of Bouira.
+<p align="center"><img src="preview.png" width="100%" alt="AyaVerse — The Art of Wanting to Learn Everything. Aya and a white owl beside a pink laptop."></p>
 
-Open **index.html** in a desktop browser. No installation or server is required.
+<p align="center"><strong>✦　A little tour of my universe　✦</strong></p>
+<p align="center"><a href="#engineering-lab">Engineering Lab</a>　♡　<a href="#study-club">Study Club</a>　♡　<a href="#open-ayaverse">Open AyaVerse</a></p>
 
-- Visit the Engineering Lab to explore a C project on concurrent reservations and POSIX threads.
-- Explore the Art Atelier and Skill Tree, collect hidden sparkles and unlock character outfits.
-- Try the built-in study timer and switch between English, French and Arabic.
+I’m Aya Mahamdi, a computer science student at the University of Bouira in Algeria. I draw, teach English and write code. I wanted a portfolio where a visitor could go from reading C code to exploring an art studio in a few clicks. So I gave each interest a room of its own.
 
-## Implementation
-Vanilla JavaScript, HTML and CSS. The interface is in app.js, initial content and translations in data.js, and local artwork and example source code in assets.
+## Engineering Lab
 
-This edition starts in presentation mode. Edits stay in the local browser. Presentation mode only controls visibility and does not encrypt data. Do not publish personal backups.
+**What happens when two agents try to book the same seat?** Open **Creations → Linux Processes and Threads** to explore my C project. Compare the unsynchronized version with the mutex-based approach and see where a booking can go wrong.
+
+## Study Club
+
+Pick a subject and try a focus session. The timer keeps track of breaks and study time. For a quieter workspace, switch to the night theme using the moon in the top bar.
+
+On the way out, look for gold sparkles in the rooms. Visit the **Collection Book** to see what you’ve found.
+
+<p align="center">🎀　✧　♡　✧　🎀</p>
+
+## Open AyaVerse
+
+1. [Download the project](https://github.com/ayamahamdi-collab/AyaVerse/archive/refs/heads/main.zip) and extract the ZIP.
+2. Open **index.html** in a desktop browser. Keep the assets folder beside it.
+3. Choose **Explore My Universe** or switch languages from the top bar.
+
+No installation, server or account is required. The app opens in presentation mode. Changes stay in your browser through IndexedDB. Presentation mode hides personal tools on screen but does not encrypt your data.
+
+<details>
+<summary><strong>Behind the scenes · HTML, CSS and vanilla JavaScript</strong></summary>
+
+| File | What it does |
+| --- | --- |
+| [index.html](index.html) | Loads the app and its local resources |
+| [style.css](style.css) | Defines the cream and rose palette, night theme and layouts |
+| [app.js](app.js) | Handles navigation, interactions, the timer and local storage |
+| [data.js](data.js) | Defines rooms, initial content and translations |
+| [assets/source.js](assets/source.js) | Holds the C examples displayed in the Engineering Lab |
+
+</details>
+
+<p align="center"><em>With great talent comes great creations.</em><br>♡　<a href="https://github.com/ayamahamdi-collab">Aya Mahamdi</a>　♡</p>
