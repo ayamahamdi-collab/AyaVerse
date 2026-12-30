@@ -1,0 +1,6 @@
+*.zip
+*.pdf
+*.json
+.env*
+node_modules/
+*.lnk
