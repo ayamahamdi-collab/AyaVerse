@@ -17,7 +17,7 @@ try{localStorage.setItem('aya-v1',JSON.stringify(d))}catch{volatile=true;toast('
 }
 async function init(){
 try{db=await new Promise((ok,no)=>{let r=indexedDB.open('AyaVerse',1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onsuccess=()=>ok(r.result);r.onerror=no});let v=await new Promise((ok,no)=>{let r=db.transaction('state').objectStore('state').get(1);r.onsuccess=()=>ok(r.result);r.onerror=no});if(v)d=v;else d=JSON.parse(localStorage.getItem('aya-v1'))||d}catch{try{d=JSON.parse(localStorage.getItem('aya-v1'))||d}catch{volatile=true}}
-render();tick()
+if(location.hash==='#lab')go(0);else render();tick()
 }
 function intro(){pop(`<div class="book"><div class="cover">✧<h2>AyaVerse</h2>${img(15)}✧</div><h2>${logo}</h2><i>${esc(val('Subtitle'))}</i><p>${esc(val('Motto'))}</p>${img(13,true)}${btn(t('Enter AyaVerse'),'modal.close()','primary')}</div>${btn(t('Skip intro'),'modal.close()')}`,'intro')}
 function go(i,k=''){
